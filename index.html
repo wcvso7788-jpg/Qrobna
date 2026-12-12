@@ -109,6 +109,11 @@ main{padding-block:18px 40px}
 .admin label{display:grid;gap:6px;font-weight:500;font-size:.92rem}
 .admin .line{display:flex;gap:10px;align-items:flex-end}
 .admin .line > :first-child{flex:1;min-width:0}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--muted);display:inline-block;flex:none}
+.dot.on{background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
+.online{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.9rem;color:var(--muted);margin-bottom:10px;align-items:center}
+.who{display:flex;flex-direction:column;line-height:1.4;min-width:0}
+.seen{font-size:.84rem;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:10px;padding:8px 18px;font-size:.92rem;z-index:40;max-width:90vw}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 </style>
@@ -154,6 +159,7 @@ main{padding-block:18px 40px}
     <div class="status" id="conn" role="status" aria-live="polite">جاري الاتصال…</div>
 
     <section id="p-chat" role="tabpanel">
+      <div class="online" id="online" aria-live="polite"></div>
       <div id="pinned" class="pinned" hidden></div>
       <div class="chat-list" id="list" aria-live="polite"></div>
       <form class="composer" id="composer">
@@ -209,7 +215,7 @@ var MEMBERS=[
 ];
 function byKey(k){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].k===k)return MEMBERS[i];return null;}
 var me=null, db=null;
-var S={msgs:[],meta:{title:'قروبنا',pinned:'',muted:[]},xo:null,rps:null,scores:{}};
+var S={msgs:[],meta:{title:'قروبنا',pinned:'',muted:[]},xo:null,rps:null,scores:{},presence:{}};
 var $=function(id){return document.getElementById(id)};
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
 var CROWN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="var(--amber)" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="var(--amber)"/></svg>';
@@ -231,7 +237,7 @@ function renderRoster(){
   MEMBERS.forEach(function(m){var s=el('span');s.appendChild(nameEl(m));r.appendChild(s);});
 }
 function enter(m){
-  me=m;save('qrobna_me',m.k);
+  me=m;save('qrobna_me',m.k);startPresence(m);
   $('login').hidden=true;$('app').hidden=false;
   $('meAv').textContent='';$('meAv').appendChild(avatar(m));
   $('meName').textContent='';$('meName').appendChild(nameEl(m));
@@ -246,7 +252,7 @@ $('loginForm').addEventListener('submit',function(e){
   $('loginErr').textContent='';$('code').value='';enter(f);
 });
 $('logout').addEventListener('click',function(){
-  me=null;clear('qrobna_me');$('app').hidden=true;$('login').hidden=false;
+  stopPresence();me=null;clear('qrobna_me');$('app').hidden=true;$('login').hidden=false;
 });
 
 /* ---------- tabs ---------- */
@@ -309,12 +315,39 @@ function renderMeta(){
 }
 function saveMeta(patch){return guard(db.doc('meta/settings').set(Object.assign({},S.meta,patch)));}
 
+/* ---------- presence ---------- */
+var pres=null;
+function startPresence(m){stopPresence();if(!db||!db.presence)return;pres=db.presence(m.k);pres.start();}
+function stopPresence(){if(pres){var p=pres;pres=null;try{p.stop().catch(function(){});}catch(e){}}}
+function seenText(k){
+  var p=S.presence[k];
+  if(!p)return 'ما دخل بعد';
+  if(p.online)return 'متصل الآن';
+  if(!p.last)return 'غير متصل';
+  var d=Date.now()-p.last;
+  if(d<60000)return 'آخر ظهور: قبل لحظات';
+  var mi=Math.floor(d/60000);if(mi<60)return 'آخر ظهور: قبل '+mi+' دقيقة';
+  var h=Math.floor(mi/60);if(h<24)return 'آخر ظهور: قبل '+h+' ساعة';
+  try{return 'آخر ظهور: '+new Date(p.last).toLocaleDateString('ar-SA',{day:'numeric',month:'short'})+' '+fmtTime(p.last);}catch(e){return 'غير متصل';}
+}
+function isOn(k){return !!(S.presence[k]&&S.presence[k].online);}
+function renderOnline(){
+  var o=$('online');if(!me)return;o.textContent='';
+  var on=MEMBERS.filter(function(m){return isOn(m.k);});
+  o.appendChild(el('span',null,'متصل الآن:'));
+  if(!on.length){o.appendChild(el('span',null,'لا أحد'));return;}
+  on.forEach(function(m){var s=el('span','seen');s.appendChild(el('span','dot on'));var n=nameEl(m);n.style.color='var(--fg)';s.appendChild(n);o.appendChild(s);});
+}
+
 /* ---------- members + admin ---------- */
 function renderMembers(){
   if(!me)return;
   var ul=$('members');ul.textContent='';
   MEMBERS.forEach(function(m){
-    var li=el('li');li.appendChild(avatar(m));li.appendChild(nameEl(m));
+    var li=el('li');li.appendChild(avatar(m));
+    var who=el('div','who');who.appendChild(nameEl(m));
+    var sn=el('span','seen');sn.appendChild(el('span','dot'+(isOn(m.k)?' on':'')));sn.appendChild(el('span',null,seenText(m.k)));who.appendChild(sn);
+    li.appendChild(who);
     if(m.admin)li.appendChild(el('span','tag','مشرف'));
     var muted=(S.meta.muted||[]).indexOf(m.k)>-1;
     if(muted)li.appendChild(el('span','tag muted','مكتوم'));
@@ -491,7 +524,7 @@ function rpsPick(ch){
 }
 
 /* ---------- render all + data wiring ---------- */
-function renderAll(){renderMeta();renderChat();renderXO();renderRPS();renderScore();renderMembers();}
+function renderAll(){renderOnline();renderMeta();renderChat();renderXO();renderRPS();renderScore();renderMembers();}
 
 /* ---------- Firebase Realtime Database adapter ---------- */
 var FIREBASE_CONFIG={
@@ -499,7 +532,7 @@ var FIREBASE_CONFIG={
   authDomain:"qrobna.firebaseapp.com",
   databaseURL:"https://qrobna-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId:"qrobna",
-  appId:"1:654185644378:web:7c5e68a20c9eacca317363"
+  appId:"1:654185644378:web:70d4823e13fe21ae317363"
 };
 function makeDb(cfg){
   firebase.initializeApp(cfg);
@@ -537,7 +570,25 @@ function makeDb(cfg){
   };
   Q.prototype.add=function(d){var r=rdb.ref(this.path).push();return r.set(d).then(function(){return docRef(r);});};
   Q.prototype.doc=function(id){return docRef(rdb.ref(this.path+'/'+id));};
-  return {doc:function(p){return docRef(rdb.ref(p));},collection:function(p){return new Q(p);}};
+  function presence(key){
+    var r=rdb.ref('presence/'+key),c=rdb.ref('.info/connected'),h=null,TS=firebase.database.ServerValue.TIMESTAMP;
+    return {
+      start:function(){
+        if(h)return;
+        h=c.on('value',function(s){
+          if(s.val()===true){
+            r.onDisconnect().set({online:false,last:TS}).then(function(){return r.set({online:true,last:TS});}).catch(function(){});
+          }
+        });
+      },
+      stop:function(){
+        if(h){c.off('value',h);h=null;}
+        r.onDisconnect().cancel();
+        return r.set({online:false,last:TS});
+      }
+    };
+  }
+  return {doc:function(p){return docRef(rdb.ref(p));},collection:function(p){return new Q(p);},presence:presence};
 }
 
 var gotData=false,connT;
@@ -568,6 +619,10 @@ async function init(){
   db.collection('scores').onSnapshot(function(s){
     S.scores={};s.docs.forEach(function(d){S.scores[d.id]=(d.data().wins)||0;});renderScore();
   },dbErr);
+  db.collection('presence').onSnapshot(function(s){
+    S.presence={};s.docs.forEach(function(d){S.presence[d.id]=d.data();});renderOnline();renderMembers();
+  },dbErr);
+  setInterval(function(){if(me){renderOnline();renderMembers();}},30000);
   var k=load('qrobna_me');if(k&&byKey(k))enter(byKey(k));
 }
 init();

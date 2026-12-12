@@ -252,6 +252,17 @@ input[type=checkbox]{width:auto}
 .chbot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px;padding:10px;border:1px dashed #4a3a78;border-radius:12px}
 @media(prefers-reduced-motion:reduce){.pin,.login-card,.msg.mine.new,.spl-logo,.spl-title,.spl-bar i,.spl-dot,.wbox,.sqr.tgt::after,.sqr.tcap::after,.cp.incheck .g{animation:none}.cworld{transform:none}.tabs .ind{transition:none}}
 
+.typing{min-height:1.6em;font-size:.86rem;color:var(--accent);margin-top:6px;font-weight:600}
+.tdots{display:inline-flex;gap:3px;margin-inline-start:6px;vertical-align:middle}
+.tdots i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:tdot 1.1s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0);opacity:.35}30%{transform:translateY(-5px);opacity:1}}
+.typing .tx{animation:tin .3s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(6px)}}
+.plane{position:fixed;z-index:60;pointer-events:none;color:var(--accent);filter:drop-shadow(0 2px 4px rgba(0,0,0,.3))}
+#send.sent{animation:fly2 .5s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes fly2{30%{transform:scale(.85) rotate(-6deg)}60%{transform:scale(1.12)}100%{transform:none}}
+@media(prefers-reduced-motion:reduce){.tdots i,.typing .tx{animation:none}}
 </style>
 </head>
 <body>
@@ -303,6 +314,7 @@ input[type=checkbox]{width:auto}
       <div class="online" id="online" aria-live="polite"></div>
       <div id="pinned" class="pinned" hidden></div>
       <div class="chat-list" id="list" aria-live="polite"></div>
+      <div class="typing" id="typing" aria-live="polite"></div>
       <div class="replybar" id="replyBar" hidden></div>
       <div class="sugg" id="sugg" hidden></div>
       <div class="lock" id="chatLock" hidden><span>أنت ضيف: تقدر تشوف الدردشة فقط. اطلب إذن من المؤسس عشان تكتب.</span><button class="btn sm" id="reqChat" type="button">اطلب إذن الكتابة</button></div>
@@ -436,7 +448,7 @@ $('loginForm').addEventListener('submit',function(e){
   $('loginErr').textContent='';$('code').value='';unlockAudio();enter(f,true);
 });
 $('logout').addEventListener('click',function(){
-  cancelRec();stopPresence();stopDm();me=null;clear('qrobna_me');$('app').hidden=true;$('login').hidden=false;
+  sendTyping(false);cancelRec();stopPresence();stopDm();me=null;clear('qrobna_me');$('app').hidden=true;$('login').hidden=false;
 });
 
 /* ---------- audio ---------- */
@@ -706,13 +718,45 @@ $('composer').addEventListener('submit',function(e){
   var ms=mentionsOf(t);if(ms.length)msg.mentions=ms;
   if(replyTo)msg.reply={id:replyTo.id,k:replyTo.k,t:snippet(replyTo)};
   $('input').value='';clearReply();$('sugg').hidden=true;
-  var sb=$('send');sb.classList.remove('sent');void sb.offsetWidth;sb.classList.add('sent');snd('send');var rp=el('i','rip');sb.appendChild(rp);setTimeout(function(){rp.remove();},600);
+  var sb=$('send');sb.classList.remove('sent');void sb.offsetWidth;sb.classList.add('sent');snd('send');flyPlane();sendTyping(false);var rp=el('i','rip');sb.appendChild(rp);setTimeout(function(){rp.remove();},600);
   guard(db.collection('msgs').add(msg)).then(scrollBottom);
 });
 $('input').addEventListener('keydown',function(e){
   if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('composer').requestSubmit();}
 });
 $('input').addEventListener('input',updateSugg);
+$('input').addEventListener('input',function(){if($('input').value.trim())sendTyping(true);else sendTyping(false);});
+var typingLast=0;
+function sendTyping(on){
+  if(!db||!me)return;var now=Date.now();
+  if(on){if(now-typingLast<2000)return;typingLast=now;db.doc('typing/'+me.k).set({ts:now}).catch(function(){});}
+  else if(typingLast){typingLast=0;db.doc('typing/'+me.k).delete().catch(function(){});}
+}
+var typingSeen={};
+function onTyping(snap){
+  var now=Date.now(),cur={};
+  snap.docs.forEach(function(d){var ts=(d.data().ts)||0;cur[d.id]=ts;if(!typingSeen[d.id]||typingSeen[d.id].ts!==ts)typingSeen[d.id]={ts:ts,at:now};});
+  Object.keys(typingSeen).forEach(function(k){if(!(k in cur))delete typingSeen[k];});
+  renderTyping();
+}
+function renderTyping(){
+  var box=$('typing');if(!me||!box)return;var now=Date.now();
+  var names=Object.keys(typingSeen).filter(function(k){return k!==me.k&&now-typingSeen[k].at<4500&&byKey(k);}).map(function(k){return handle(byKey(k));});
+  var key=names.join('|');
+  if(box.dataset.k===key)return;box.dataset.k=key;box.textContent='';
+  if(!names.length)return;
+  var t=names.length===1?names[0]+' يكتب':(names.length===2?names[0]+' و'+names[1]+' يكتبون':'عدة أشخاص يكتبون');
+  var sp=el('span','tx',t);var d=el('span','tdots');d.innerHTML='<i></i><i></i><i></i>';sp.appendChild(d);box.appendChild(sp);
+}
+function flyPlane(){
+  if(reduced)return;
+  var bb=$('send').getBoundingClientRect(),ll=$('list').getBoundingClientRect();if(!bb.width)return;
+  var p=el('div','plane');p.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>';
+  var cx=bb.left+bb.width/2,cy=bb.top+bb.height/2;p.style.left=(cx-13)+'px';p.style.top=(cy-13)+'px';document.body.appendChild(p);
+  var dx=(ll.left+ll.width*.35)-cx,dy=(ll.bottom-40)-cy;
+  var a=p.animate([{transform:'translate(0,0) rotate(180deg) scale(1)',opacity:1},{transform:'translate('+dx*.5+'px,'+(dy*.5-50)+'px) rotate(200deg) scale(1.35)',opacity:1,offset:.5},{transform:'translate('+dx+'px,'+dy+'px) rotate(170deg) scale(.4)',opacity:0}],{duration:700,easing:'cubic-bezier(.4,0,.2,1)'});
+  a.onfinish=function(){p.remove();};
+}
 function updateSugg(){
   var ta=$('input'),box=$('sugg');
   if(!me||rec){box.hidden=true;return;}
@@ -1297,6 +1341,8 @@ async function init(){
   db.collection('scores').onSnapshot(function(s){
     S.scores={};s.docs.forEach(function(d){S.scores[d.id]=(d.data().wins)||0;});renderScore();
   },dbErr);
+  db.collection('typing').onSnapshot(onTyping,dbErr);
+  setInterval(renderTyping,1000);
   db.collection('reads').onSnapshot(function(s){S.reads={};s.docs.forEach(function(d){S.reads[d.id]=d.data();});renderSeen();},dbErr);
   try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}
   db.collection('presence').onSnapshot(function(s){

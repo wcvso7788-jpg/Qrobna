@@ -1,0 +1,578 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>قروبنا</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
+<style>
+/* Layout: login card, then an app shell with tabs (chat, games, members). Same teal and amber system as the Riyad page. */
+:root{
+  --bg:#F2F5F7; --surface:#FFFFFF; --fg:#0F1D2C; --muted:#52627A; --line:#D8E0E8;
+  --accent:#0C8A68; --accent-fg:#FFFFFF; --amber:#E39A0B; --danger:#C93C3C;
+  --font-display:"Readex Pro","IBM Plex Sans Arabic",system-ui,sans-serif;
+  --font-body:"IBM Plex Sans Arabic",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0B141E; --surface:#131F2C; --fg:#E8EFF5; --muted:#9AAAC0; --line:#233446;
+  --accent:#2FC59B; --accent-fg:#06231A; --amber:#F2B33D; --danger:#F07878; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0B141E; --surface:#131F2C; --fg:#E8EFF5; --muted:#9AAAC0; --line:#233446;
+  --accent:#2FC59B; --accent-fg:#06231A; --amber:#F2B33D; --danger:#F07878; color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:16px;line-height:1.7;margin:0}
+h1,h2,h3{font-family:var(--font-display);line-height:1.3;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px;border-radius:6px}
+.wrap{max-width:860px;margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.btn{background:var(--accent);color:var(--accent-fg);border:0;border-radius:10px;padding:10px 20px;font-weight:600}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--fg);border:1.5px solid var(--line)}
+.btn.danger{background:transparent;color:var(--danger);border:1.5px solid var(--danger)}
+.btn.sm{padding:5px 12px;font-size:.88rem;border-radius:8px}
+input,textarea{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;width:100%}
+input:focus,textarea:focus{border-color:var(--accent)}
+.logo{font-family:var(--font-display);font-weight:700;font-size:1.5rem;display:flex;align-items:center;gap:10px}
+.logo svg{width:30px;height:30px;flex:none}
+.crown{display:inline-flex;vertical-align:-3px;margin-inline-start:6px}
+.nm{font-weight:600}
+.av{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;color:#fff;font-family:var(--font-display);font-weight:600;flex:none}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;min-width:0}
+
+/* login */
+#login{min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding-block:32px}
+.login-card{width:100%;max-width:420px;display:grid;gap:18px}
+.login-card .logo{font-size:2rem;justify-content:center}
+.login-card p.sub{color:var(--muted);text-align:center}
+#code{text-align:center;letter-spacing:.2em;text-transform:uppercase;font-size:1.2rem}
+.err{color:var(--danger);min-height:1.6em;font-size:.95rem;text-align:center}
+.roster{display:flex;flex-wrap:wrap;gap:8px 14px;justify-content:center;color:var(--muted);font-size:.92rem;padding-top:6px;border-top:1px solid var(--line)}
+.roster span{display:inline-flex;align-items:center}
+
+/* app */
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:10px}
+.me{display:flex;align-items:center;gap:10px;min-width:0}
+.me .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tabs{display:flex;gap:6px;padding-bottom:10px}
+.tabs button{flex:1;background:transparent;border:1.5px solid var(--line);color:var(--muted);border-radius:10px;padding:8px 10px;font-weight:600}
+.tabs button[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-fg)}
+main{padding-block:18px 40px}
+.status{color:var(--muted);font-size:.9rem;min-height:1.4em;margin-bottom:8px}
+
+.pinned{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--amber) 16%,var(--surface));border:1px solid color-mix(in srgb,var(--amber) 50%,var(--line));border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:.95rem}
+.pinned b{font-family:var(--font-display);white-space:nowrap}
+.chat-list{height:min(58vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:12px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:14px}
+.empty{margin:auto;color:var(--muted);text-align:center}
+.msg{display:flex;gap:10px;align-items:flex-start;max-width:92%}
+.msg.mine{align-self:flex-end;flex-direction:row-reverse}
+.bubble{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px 14px;min-width:0}
+.msg.mine .bubble{background:color-mix(in srgb,var(--accent) 14%,var(--surface));border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+.meta{display:flex;gap:10px;align-items:center;font-size:.82rem;color:var(--muted)}
+.meta .nm{color:var(--fg);font-size:.92rem}
+.txt{white-space:pre-wrap;overflow-wrap:anywhere}
+.del{background:transparent;border:0;color:var(--danger);font-size:.8rem;padding:0 2px}
+.composer{display:flex;gap:10px;margin-top:12px;align-items:flex-end}
+.composer textarea{resize:none;height:48px;min-width:0}
+
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.games h3{font-size:1.15rem;margin-bottom:6px}
+.games .note{color:var(--muted);font-size:.92rem;margin-bottom:12px}
+.seats{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;font-size:.95rem}
+.seat{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:10px;padding:4px 10px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:270px;margin:12px auto}
+.cell{aspect-ratio:1;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--fg);font-family:var(--font-display);font-size:2rem;font-weight:700}
+.cell.X{color:var(--accent)} .cell.O{color:var(--amber)}
+.cell:not(:disabled):hover{border-color:var(--accent)}
+.say{font-weight:600;text-align:center;min-height:1.7em}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.picks button{border:1.5px solid var(--line);background:var(--bg);color:var(--fg);border-radius:12px;padding:12px 6px;font-weight:600}
+.picks button:not(:disabled):hover{border-color:var(--accent)}
+.picks button:disabled{opacity:.5;cursor:not-allowed}
+.board-wide{grid-column:1/-1}
+.score{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.score li{display:flex;align-items:center;gap:10px}
+.score .n{margin-inline-start:auto;font-family:var(--font-display);font-weight:700;font-variant-numeric:tabular-nums}
+
+.members{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.members li{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 10px}
+.tag.muted{color:var(--danger);border-color:var(--danger)}
+.members .act{margin-inline-start:auto}
+.admin{margin-top:16px;display:grid;gap:14px}
+.admin h3{font-size:1.1rem}
+.admin label{display:grid;gap:6px;font-weight:500;font-size:.92rem}
+.admin .line{display:flex;gap:10px;align-items:flex-end}
+.admin .line > :first-child{flex:1;min-width:0}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);border-radius:10px;padding:8px 18px;font-size:.92rem;z-index:40;max-width:90vw}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div dir="rtl" lang="ar">
+
+<section id="login">
+  <div class="wrap" style="display:grid;place-items:center">
+    <form class="card login-card" id="loginForm" novalidate>
+      <div class="logo">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--accent)"/><circle cx="11" cy="13" r="3.2" fill="var(--accent-fg)"/><circle cx="21" cy="13" r="3.2" fill="var(--accent-fg)"/><path d="M5.5 25c.7-3.4 3-5 5.5-5s4.8 1.6 5 5M16 25c.2-3.4 2.5-5 5-5s4.8 1.6 5.5 5" fill="none" stroke="var(--amber)" stroke-width="2.4" stroke-linecap="round"/></svg>
+        <span id="loginTitle">قروبنا</span>
+      </div>
+      <p class="sub">اكتب رمز الدخول حقك</p>
+      <input id="code" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" dir="ltr" placeholder="••••" aria-label="رمز الدخول">
+      <button class="btn" type="submit">دخول</button>
+      <p class="err" id="loginErr" role="status" aria-live="polite"></p>
+      <div class="roster" id="roster" aria-label="أعضاء القروب"></div>
+    </form>
+  </div>
+</section>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap">
+      <div class="bar">
+        <div class="logo"><span id="groupTitle">قروبنا</span></div>
+        <div class="me">
+          <span id="meAv"></span><span id="meName"></span>
+          <button class="btn ghost sm" id="logout" type="button">خروج</button>
+        </div>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" id="t-chat" aria-selected="true" data-tab="chat">الدردشة</button>
+        <button role="tab" id="t-games" aria-selected="false" data-tab="games">الألعاب</button>
+        <button role="tab" id="t-members" aria-selected="false" data-tab="members">الأعضاء</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="status" id="conn" role="status" aria-live="polite">جاري الاتصال…</div>
+
+    <section id="p-chat" role="tabpanel">
+      <div id="pinned" class="pinned" hidden></div>
+      <div class="chat-list" id="list" aria-live="polite"></div>
+      <form class="composer" id="composer">
+        <textarea id="input" rows="1" maxlength="500" placeholder="اكتب رسالة…" aria-label="الرسالة"></textarea>
+        <button class="btn" type="submit" id="send">إرسال</button>
+      </form>
+    </section>
+
+    <section id="p-games" role="tabpanel" hidden>
+      <div class="games">
+        <div class="card" id="xoCard"></div>
+        <div class="card" id="rpsCard"></div>
+        <div class="card board-wide">
+          <h3>لوحة الفوز</h3>
+          <p class="note">كل فوز في أي لعبة يُحسب هنا.</p>
+          <ul class="score" id="score"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="p-members" role="tabpanel" hidden>
+      <div class="card"><ul class="members" id="members"></ul></div>
+      <div class="card admin" id="admin" hidden>
+        <h3>أدوات المشرف</h3>
+        <label for="titleIn">اسم القروب
+          <div class="line"><input id="titleIn" type="text" maxlength="30"><button class="btn sm" id="saveTitle" type="button">حفظ</button></div>
+        </label>
+        <label for="pinIn">رسالة مثبتة أعلى الدردشة
+          <div class="line"><input id="pinIn" type="text" maxlength="200" placeholder="اتركها فاضية لإزالة التثبيت"><button class="btn sm" id="savePin" type="button">تثبيت</button></div>
+        </label>
+        <div class="row" style="justify-content:flex-start">
+          <button class="btn danger sm" id="clearChat" type="button">مسح كل الرسائل</button>
+          <button class="btn danger sm" id="resetGames" type="button">تصفير الألعاب والنتائج</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+var MEMBERS=[
+  {k:'bh',name:'بهاء حسام',code:'BH78',h:205},
+  {k:'sa',name:'الصابونابي محمد',code:'SA89',h:25},
+  {k:'ry',name:'رياد عبد الله',code:'KING7',h:160,admin:true},
+  {k:'mz',name:'مازن صالح',code:'MZ10',h:270},
+  {k:'kh',name:'خالد صلاح',code:'KH81',h:340}
+];
+function byKey(k){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].k===k)return MEMBERS[i];return null;}
+var me=null, db=null;
+var S={msgs:[],meta:{title:'قروبنا',pinned:'',muted:[]},xo:null,rps:null,scores:{}};
+var $=function(id){return document.getElementById(id)};
+function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;}
+var CROWN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="var(--amber)" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="var(--amber)"/></svg>';
+function crown(){var s=el('span','crown');s.innerHTML=CROWN;s.title='المشرف';return s;}
+function nameEl(m){var s=el('span','nm');s.appendChild(document.createTextNode(m?m.name:'؟'));if(m&&m.admin)s.appendChild(crown());return s;}
+function avatar(m){var a=el('span','av',m.name.trim().charAt(0));a.style.background='hsl('+m.h+' 52% 40%)';return a;}
+function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function clear(k){try{localStorage.removeItem(k)}catch(e){}}
+var toastT;
+function toast(t){var x=$('toast');x.textContent=t;x.hidden=false;clearTimeout(toastT);toastT=setTimeout(function(){x.hidden=true},3500);}
+function guard(p){return Promise.resolve(p).catch(function(e){
+  toast(e&&e.code==='invalid_argument'?'ما عندك صلاحية الكتابة. اطلب من رياد يعطيك صلاحية مساهم.':'صار خطأ، جرّب مرة ثانية.');});}
+function title(){return S.meta.title||'قروبنا';}
+
+/* ---------- login ---------- */
+function renderRoster(){
+  var r=$('roster');r.textContent='';
+  MEMBERS.forEach(function(m){var s=el('span');s.appendChild(nameEl(m));r.appendChild(s);});
+}
+function enter(m){
+  me=m;save('qrobna_me',m.k);
+  $('login').hidden=true;$('app').hidden=false;
+  $('meAv').textContent='';$('meAv').appendChild(avatar(m));
+  $('meName').textContent='';$('meName').appendChild(nameEl(m));
+  renderAll();
+  setTimeout(function(){var l=$('list');l.scrollTop=l.scrollHeight;},0);
+}
+$('loginForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var c=$('code').value.trim().toUpperCase(),f=null;
+  MEMBERS.forEach(function(m){if(m.code===c)f=m;});
+  if(!f){$('loginErr').textContent='الرمز غير صحيح، تأكد وجرّب مرة ثانية.';return;}
+  $('loginErr').textContent='';$('code').value='';enter(f);
+});
+$('logout').addEventListener('click',function(){
+  me=null;clear('qrobna_me');$('app').hidden=true;$('login').hidden=false;
+});
+
+/* ---------- tabs ---------- */
+document.querySelectorAll('.tabs button').forEach(function(b){
+  b.addEventListener('click',function(){
+    document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b?'true':'false');});
+    ['chat','games','members'].forEach(function(t){$('p-'+t).hidden=(t!==b.dataset.tab);});
+    if(b.dataset.tab==='chat'){var l=$('list');l.scrollTop=l.scrollHeight;}
+  });
+});
+
+/* ---------- chat ---------- */
+function fmtTime(ts){try{return new Date(ts).toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});}catch(e){return '';}}
+function renderChat(){
+  if(!me)return;
+  var list=$('list');
+  var near=list.scrollHeight-list.scrollTop-list.clientHeight<80;
+  list.textContent='';
+  if(!S.msgs.length){list.appendChild(el('p','empty','ما فيه رسائل بعد. ابدأ أنت!'));return;}
+  S.msgs.forEach(function(m){
+    var who=byKey(m.k);if(!who)return;
+    var row=el('div','msg'+(m.k===me.k?' mine':''));
+    row.appendChild(avatar(who));
+    var b=el('div','bubble');
+    var meta=el('div','meta');
+    meta.appendChild(nameEl(who));
+    meta.appendChild(el('span',null,fmtTime(m.ts)));
+    if(me.admin||m.k===me.k){
+      var d=el('button','del','حذف');d.type='button';d.setAttribute('aria-label','حذف الرسالة');
+      d.addEventListener('click',function(){guard(db.doc('msgs/'+m.id).delete());});
+      meta.appendChild(d);
+    }
+    b.appendChild(meta);
+    b.appendChild(el('div','txt',m.text));
+    row.appendChild(b);list.appendChild(row);
+  });
+  if(near)list.scrollTop=list.scrollHeight;
+}
+$('composer').addEventListener('submit',function(e){
+  e.preventDefault();
+  var t=$('input').value.trim();
+  if(!t||!db||!me)return;
+  if((S.meta.muted||[]).indexOf(me.k)>-1){toast('المشرف كتم الدردشة عنك حالياً.');return;}
+  $('input').value='';
+  guard(db.collection('msgs').add({k:me.k,text:t.slice(0,500),ts:Date.now()})).then(function(){var l=$('list');l.scrollTop=l.scrollHeight;});
+});
+$('input').addEventListener('keydown',function(e){
+  if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('composer').requestSubmit();}
+});
+
+/* ---------- meta (title, pinned, muted) ---------- */
+function renderMeta(){
+  $('groupTitle').textContent=title();
+  $('loginTitle').textContent=title();
+  document.title=title();
+  var p=$('pinned');
+  if(S.meta.pinned){p.hidden=false;p.textContent='';p.appendChild(el('b',null,'مثبتة:'));p.appendChild(el('span',null,S.meta.pinned));}
+  else p.hidden=true;
+  renderMembers();
+}
+function saveMeta(patch){return guard(db.doc('meta/settings').set(Object.assign({},S.meta,patch)));}
+
+/* ---------- members + admin ---------- */
+function renderMembers(){
+  if(!me)return;
+  var ul=$('members');ul.textContent='';
+  MEMBERS.forEach(function(m){
+    var li=el('li');li.appendChild(avatar(m));li.appendChild(nameEl(m));
+    if(m.admin)li.appendChild(el('span','tag','مشرف'));
+    var muted=(S.meta.muted||[]).indexOf(m.k)>-1;
+    if(muted)li.appendChild(el('span','tag muted','مكتوم'));
+    if(me.admin&&!m.admin){
+      var b=el('button','btn ghost sm act',muted?'إلغاء الكتم':'كتم');b.type='button';
+      b.addEventListener('click',function(){
+        var cur=(S.meta.muted||[]).filter(function(k){return k!==m.k;});
+        if(!muted)cur.push(m.k);
+        saveMeta({muted:cur});
+      });
+      li.appendChild(b);
+    }
+    ul.appendChild(li);
+  });
+  $('admin').hidden=!me.admin;
+  if(me.admin&&document.activeElement!==$('titleIn'))$('titleIn').value=title();
+}
+$('saveTitle').addEventListener('click',function(){var v=$('titleIn').value.trim();if(v)saveMeta({title:v}).then(function(){toast('تم حفظ الاسم')});});
+$('savePin').addEventListener('click',function(){saveMeta({pinned:$('pinIn').value.trim()}).then(function(){toast('تم التحديث');$('pinIn').value='';});});
+function twoStep(btn,label,fn){
+  var armed=false,t;
+  btn.addEventListener('click',function(){
+    if(!armed){armed=true;btn.textContent='اضغط مرة ثانية للتأكيد';t=setTimeout(function(){armed=false;btn.textContent=label;},4000);return;}
+    clearTimeout(t);armed=false;btn.textContent=label;fn();
+  });
+}
+twoStep($('clearChat'),'مسح كل الرسائل',async function(){
+  try{
+    var snap=await db.collection('msgs').limit(500).get();
+    for(var i=0;i<snap.docs.length;i++){await db.doc('msgs/'+snap.docs[i].id).delete();}
+    toast('تم مسح الرسائل');
+  }catch(e){toast('تعذّر المسح، جرّب مرة ثانية.');}
+});
+twoStep($('resetGames'),'تصفير الألعاب والنتائج',async function(){
+  try{
+    await db.doc('games/xo').set(xoFresh());
+    await db.doc('games/rps').set({picks:{},result:null});
+    for(var i=0;i<MEMBERS.length;i++){await db.doc('scores/'+MEMBERS[i].k).set({wins:0});}
+    toast('تم التصفير');
+  }catch(e){toast('تعذّر التصفير، جرّب مرة ثانية.');}
+});
+
+/* ---------- scores ---------- */
+async function addWin(k){
+  try{var d=await db.doc('scores/'+k).get();var w=(d.exists&&d.data().wins)||0;await db.doc('scores/'+k).set({wins:w+1});}catch(e){}
+}
+function renderScore(){
+  var ul=$('score');ul.textContent='';
+  MEMBERS.slice().sort(function(a,b){return (S.scores[b.k]||0)-(S.scores[a.k]||0);}).forEach(function(m){
+    var li=el('li');li.appendChild(avatar(m));li.appendChild(nameEl(m));li.appendChild(el('span','n',String(S.scores[m.k]||0)));ul.appendChild(li);
+  });
+}
+
+/* ---------- XO ---------- */
+var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function xoFresh(keep){return {board:'---------',turn:'X',x:keep?keep.x:'',o:keep?keep.o:'',winner:''};}
+function xoWinner(b){
+  for(var i=0;i<LINES.length;i++){var l=LINES[i];if(b[l[0]]!=='-'&&b[l[0]]===b[l[1]]&&b[l[0]]===b[l[2]])return b[l[0]];}
+  return b.indexOf('-')<0?'D':'';
+}
+function xoCur(){return S.xo||xoFresh();}
+function renderXO(){
+  if(!me)return;
+  var c=$('xoCard'),g=xoCur();c.textContent='';
+  c.appendChild(el('h3',null,'إكس أو'));
+  c.appendChild(el('p','note','لاعبين اثنين. أول واحد يجمع ثلاث خانات في صف يفوز.'));
+  var seats=el('div','seats');
+  [['X','x'],['O','o']].forEach(function(p){
+    var s=el('span','seat');s.appendChild(el('b',null,p[0]));
+    if(g[p[1]]){s.appendChild(nameEl(byKey(g[p[1]])));}
+    else{
+      var j=el('button','btn sm','انضم');j.type='button';
+      j.addEventListener('click',function(){
+        var cur=xoCur();
+        if(cur[p[1]])return;
+        if(cur.x===me.k||cur.o===me.k){toast('أنت منضم بالفعل.');return;}
+        var n=Object.assign({},cur);n[p[1]]=me.k;guard(db.doc('games/xo').set(n));
+      });
+      s.appendChild(j);
+    }
+    seats.appendChild(s);
+  });
+  c.appendChild(seats);
+  var ready=g.x&&g.o;
+  var myTurn=ready&&!g.winner&&((g.turn==='X'&&g.x===me.k)||(g.turn==='O'&&g.o===me.k));
+  var grid=el('div','grid3');
+  for(var i=0;i<9;i++){
+    (function(i){
+      var ch=g.board.charAt(i);
+      var b=el('button','cell'+(ch!=='-'?' '+ch:''),ch==='-'?'':ch);b.type='button';
+      b.setAttribute('aria-label','خانة '+(i+1));
+      b.disabled=!(myTurn&&ch==='-');
+      b.addEventListener('click',function(){xoMove(i);});
+      grid.appendChild(b);
+    })(i);
+  }
+  c.appendChild(grid);
+  var say=el('div','say');
+  if(g.winner==='D')say.textContent='تعادل!';
+  else if(g.winner){var w=byKey(g.winner==='X'?g.x:g.o);say.textContent='فاز '+(w?w.name:'')+'!';}
+  else if(!ready)say.textContent='بانتظار لاعبين اثنين';
+  else{var t=byKey(g.turn==='X'?g.x:g.o);say.textContent='الدور على '+(t?t.name:'')+' ('+g.turn+')';}
+  c.appendChild(say);
+  var row=el('div','row');
+  var inGame=g.x===me.k||g.o===me.k;
+  if(inGame||me.admin){
+    var r=el('button','btn ghost sm','لعبة جديدة');r.type='button';
+    r.addEventListener('click',function(){guard(db.doc('games/xo').set(xoFresh(xoCur())));});row.appendChild(r);
+    var l=el('button','btn ghost sm',me.admin&&!inGame?'إخلاء المقاعد':'انسحاب');l.type='button';
+    l.addEventListener('click',function(){
+      var cur=xoCur();
+      if(me.admin&&!inGame)guard(db.doc('games/xo').set(xoFresh()));
+      else guard(db.doc('games/xo').set(Object.assign(xoFresh(),{x:cur.x===me.k?'':cur.x,o:cur.o===me.k?'':cur.o})));
+    });row.appendChild(l);
+  }
+  c.appendChild(row);
+}
+function xoMove(i){
+  var g=xoCur();
+  if(g.winner||!g.x||!g.o||g.board.charAt(i)!=='-')return;
+  var sym=g.turn;if((sym==='X'?g.x:g.o)!==me.k)return;
+  var b=g.board.substring(0,i)+sym+g.board.substring(i+1);
+  var w=xoWinner(b);
+  var n=Object.assign({},g,{board:b,turn:sym==='X'?'O':'X',winner:w});
+  guard(db.doc('games/xo').set(n)).then(function(){if(w&&w!=='D')addWin(me.k);});
+}
+
+/* ---------- rock paper scissors ---------- */
+var RPS={rock:'حجر',paper:'ورقة',scissors:'مقص'};
+var BEATS={rock:'scissors',paper:'rock',scissors:'paper'};
+function rpsCur(){return S.rps||{picks:{},result:null};}
+function renderRPS(){
+  if(!me)return;
+  var c=$('rpsCard'),g=rpsCur();c.textContent='';
+  c.appendChild(el('h3',null,'حجر ورقة مقص'));
+  c.appendChild(el('p','note','أول اثنين يختارون يلعبون الجولة. الاختيار يظهر بعد ما يختار الثاني.'));
+  var keys=Object.keys(g.picks||{});
+  var picks=el('div','picks');
+  Object.keys(RPS).forEach(function(k){
+    var b=el('button',null,RPS[k]);b.type='button';
+    b.disabled=!!g.result||keys.length>=2||!!(g.picks&&g.picks[me.k]);
+    b.addEventListener('click',function(){rpsPick(k);});
+    picks.appendChild(b);
+  });
+  c.appendChild(picks);
+  var say=el('div','say');
+  if(g.result){
+    var r=g.result,a=byKey(r.a),b2=byKey(r.b);
+    say.textContent=(a?a.name:'')+' اختار '+RPS[r.pa]+' و'+(b2?b2.name:'')+' اختار '+RPS[r.pb]+' — '+(r.w?'فاز '+byKey(r.w).name+'!':'تعادل!');
+  }else if(g.picks&&g.picks[me.k])say.textContent='اخترت '+RPS[g.picks[me.k]]+'، بانتظار الخصم…';
+  else if(keys.length>=2)say.textContent='الجولة ممتلئة';
+  else if(keys.length===1){var p=byKey(keys[0]);say.textContent=(p?p.name:'')+' اختار، دورك!';}
+  else say.textContent='اختر وانتظر خصمك';
+  c.appendChild(say);
+  if(g.result||keys.length||me.admin){
+    var row=el('div','row');
+    var nb=el('button','btn ghost sm','جولة جديدة');nb.type='button';
+    nb.addEventListener('click',function(){guard(db.doc('games/rps').set({picks:{},result:null}));});
+    row.appendChild(nb);c.appendChild(row);
+  }
+}
+function rpsPick(ch){
+  var g=rpsCur();
+  var keys=Object.keys(g.picks||{});
+  if(g.result||g.picks[me.k]||keys.length>=2)return;
+  var picks=Object.assign({},g.picks);picks[me.k]=ch;
+  var ks=Object.keys(picks),result=null;
+  if(ks.length===2){
+    var a=ks[0],b=ks[1],pa=picks[a],pb=picks[b];
+    var w=pa===pb?'':(BEATS[pa]===pb?a:b);
+    result={a:a,b:b,pa:pa,pb:pb,w:w};
+  }
+  guard(db.doc('games/rps').set({picks:picks,result:result})).then(function(){if(result&&result.w)addWin(result.w);});
+}
+
+/* ---------- render all + data wiring ---------- */
+function renderAll(){renderMeta();renderChat();renderXO();renderRPS();renderScore();renderMembers();}
+
+/* ---------- Firebase Realtime Database adapter ---------- */
+var FIREBASE_CONFIG={
+  apiKey:"AIzaSyDUJCyciGvEvmX_LtJUdfPRMNFfSTUKK-I",
+  authDomain:"qrobna.firebaseapp.com",
+  databaseURL:"https://qrobna-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId:"qrobna",
+  appId:"1:654185644378:web:7c5e68a20c9eacca317363"
+};
+function makeDb(cfg){
+  firebase.initializeApp(cfg);
+  var rdb=firebase.database();
+  function snapDoc(s){return {id:s.key,exists:s.exists(),data:function(){return s.val();},metadata:{fromCache:false}};}
+  function docRef(r){return {
+    id:r.key,
+    get:function(){return r.once('value').then(snapDoc);},
+    set:function(d){return r.set(d);},
+    delete:function(){return r.remove();},
+    onSnapshot:function(next,err){
+      var h=r.on('value',function(s){next(snapDoc(s));},function(e){if(err)err({code:'unavailable',message:String(e)});});
+      return function(){r.off('value',h);};
+    }
+  };}
+  function Q(path,ord,dir,lim){this.path=path;this.ord=ord;this.dir=dir;this.lim=lim;}
+  Q.prototype.orderBy=function(f,d){return new Q(this.path,f,d||'asc',this.lim);};
+  Q.prototype.limit=function(n){return new Q(this.path,this.ord,this.dir,n);};
+  Q.prototype._ref=function(){
+    var r=rdb.ref(this.path);
+    if(this.ord)r=r.orderByChild(this.ord);
+    if(this.lim)r=(this.ord&&this.dir==='desc')?r.limitToLast(this.lim):r.limitToFirst(this.lim);
+    return r;
+  };
+  Q.prototype._docs=function(s){
+    var a=[];s.forEach(function(c){a.push(snapDoc(c));});
+    if(this.dir==='desc')a.reverse();
+    return {docs:a,size:a.length,empty:!a.length,metadata:{fromCache:false}};
+  };
+  Q.prototype.get=function(){var q=this;return q._ref().once('value').then(function(s){return q._docs(s);});};
+  Q.prototype.onSnapshot=function(next,err){
+    var q=this,r=q._ref();
+    var h=r.on('value',function(s){next(q._docs(s));},function(e){if(err)err({code:'unavailable',message:String(e)});});
+    return function(){r.off('value',h);};
+  };
+  Q.prototype.add=function(d){var r=rdb.ref(this.path).push();return r.set(d).then(function(){return docRef(r);});};
+  Q.prototype.doc=function(id){return docRef(rdb.ref(this.path+'/'+id));};
+  return {doc:function(p){return docRef(rdb.ref(p));},collection:function(p){return new Q(p);}};
+}
+
+var gotData=false,connT;
+function connected(){gotData=true;clearTimeout(connT);$('conn').textContent='';}
+function dbErr(){ $('conn').textContent='تعذّر الاتصال بالقروب. تأكد من الإنترنت ومن إعدادات Firebase وقواعد القراءة والكتابة.'; }
+
+function noteSetup(){
+  var t='الموقع يحتاج إعدادات Firebase. افتح الملف وعبّي FIREBASE_CONFIG في أول السكربت.';
+  $('conn').textContent=t;$('loginErr').textContent=t;
+}
+async function init(){
+  renderRoster();
+  $('conn').textContent='جاري الاتصال…';
+  if(!FIREBASE_CONFIG.databaseURL||typeof firebase==='undefined'){noteSetup();return;}
+  try{db=makeDb(FIREBASE_CONFIG);}catch(e){db=null;}
+  if(!db){noteSetup();return;}
+  connT=setTimeout(function(){if(!gotData)$('conn').textContent='الاتصال بطيء… قد تكون البيانات غير محدّثة.';},10000);
+  db.collection('msgs').orderBy('ts','desc').limit(150).onSnapshot(function(s){
+    S.msgs=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;}).reverse();
+    if(!s.metadata.fromCache)connected();renderChat();
+  },dbErr);
+  db.doc('meta/settings').onSnapshot(function(s){
+    if(s.exists)S.meta=Object.assign({title:'قروبنا',pinned:'',muted:[]},s.data());
+    renderMeta();
+  },dbErr);
+  db.doc('games/xo').onSnapshot(function(s){S.xo=s.exists?Object.assign(xoFresh(),s.data()):null;renderXO();},dbErr);
+  db.doc('games/rps').onSnapshot(function(s){S.rps=s.exists?Object.assign({picks:{},result:null},s.data()):null;renderRPS();},dbErr);
+  db.collection('scores').onSnapshot(function(s){
+    S.scores={};s.docs.forEach(function(d){S.scores[d.id]=(d.data().wins)||0;});renderScore();
+  },dbErr);
+  var k=load('qrobna_me');if(k&&byKey(k))enter(byKey(k));
+}
+init();
+})();
+</script>
+
+</body>
+</html>

@@ -356,6 +356,14 @@ input[type=checkbox]{width:auto}
 .xo3d .cell.winc{animation:wincP 1s ease-in-out infinite;background:linear-gradient(160deg,color-mix(in srgb,var(--amber) 30%,var(--surface)),var(--surface))}
 @keyframes wincP{50%{transform:translateY(-6px);box-shadow:0 12px 0 color-mix(in srgb,var(--amber) 60%,transparent),0 0 26px var(--amber)}}
 @media(prefers-reduced-motion:reduce){.hand3d .hh,.ahand.pump,.ahand.reveal,.cell .mk.drop,.xo3d .cell.winc{animation:none}}
+#t-profile{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='8' r='4'/%3E%3Cpath d='M4 21c0-4 4-6 8-6s8 2 8 6'/%3E%3C/svg%3E")}
+.av.ph{background-size:cover;background-position:center;color:transparent}
+.av.big{width:96px;height:96px;font-size:2.6rem;box-shadow:0 0 0 4px color-mix(in srgb,var(--accent) 40%,transparent)}
+.pfhead{display:flex;gap:16px;align-items:center}
+.bio{font-size:.84rem;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+#pfBio{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;width:100%}
+#pwBox .line{display:flex;gap:10px;align-items:center}
+#pwBox .line>:first-child{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -393,7 +401,7 @@ input[type=checkbox]{width:auto}
         <button role="tab" id="t-chat" aria-selected="true" data-tab="chat">الدردشة</button>
         <button role="tab" id="t-games" aria-selected="false" data-tab="games">الألعاب</button>
         <button role="tab" id="t-members" aria-selected="false" data-tab="members">الأعضاء</button>
-        <button role="tab" id="t-space" aria-selected="false" data-tab="space">المساحة</button>
+        <button role="tab" id="t-profile" aria-selected="false" data-tab="profile">الملف</button>
         <button role="tab" id="t-dm" aria-selected="false" data-tab="dm" hidden>المؤسس</button>
         <button role="tab" id="t-inbox" aria-selected="false" data-tab="inbox" hidden>الرسائل</button>
         <i class="ind" id="tabInd"></i>
@@ -474,37 +482,34 @@ input[type=checkbox]{width:auto}
         <div class="row" style="justify-content:flex-start">
           <button class="btn danger sm" id="clearChat" type="button">مسح كل الرسائل</button>
           <button class="btn danger sm" id="resetGames" type="button">تصفير الألعاب والنتائج</button>
+          <button class="btn danger sm" id="clearGuests" type="button">حذف رسائل الضيوف من الدردشة</button>
         </div>
       </div>
     </section>
 
-    <section id="p-space" role="tabpanel" hidden>
+    <section id="p-profile" role="tabpanel" hidden>
       <div class="card" style="display:grid;gap:14px">
-        <h3>مساحة قروبنا ✨</h3>
-        <p class="small">هنا آخر التحديثات، وتقدر تكتب اقتراحك لتطوير الموقع.</p>
-        <div class="sp-post" id="spPost" hidden>
-          <input id="spTitle" type="text" maxlength="60" placeholder="عنوان التحديث" aria-label="عنوان التحديث">
-          <textarea id="spText" rows="2" maxlength="500" placeholder="وش الجديد؟" aria-label="نص التحديث" style="height:auto"></textarea>
-          <button class="btn sm" id="spPostBtn" type="button">نشر التحديث</button>
+        <div class="pfhead">
+          <span id="pfAv"></span>
+          <div class="who"><b id="pfName" style="font-size:1.2rem"></b><span class="small" id="pfRole"></span></div>
         </div>
-        <div class="sp-sec"><h3>آخر التحديثات</h3><div id="spUpdates" class="sp-list"></div></div>
-      </div>
-      <div class="card" style="margin-top:16px;display:grid;gap:12px">
-        <h3>استطلاعات 📊</h3>
-        <div class="sp-post" id="pollNew" hidden>
-          <input id="pollQ" type="text" maxlength="120" placeholder="السؤال، مثلاً: وين نطلع الليلة؟" aria-label="سؤال الاستطلاع">
-          <input id="pollO1" type="text" maxlength="50" placeholder="الخيار 1" aria-label="الخيار 1">
-          <input id="pollO2" type="text" maxlength="50" placeholder="الخيار 2" aria-label="الخيار 2">
-          <input id="pollO3" type="text" maxlength="50" placeholder="الخيار 3 (اختياري)" aria-label="الخيار 3">
-          <input id="pollO4" type="text" maxlength="50" placeholder="الخيار 4 (اختياري)" aria-label="الخيار 4">
-          <button class="btn sm" id="pollBtn" type="button">نشر الاستطلاع</button>
+        <div class="row" style="justify-content:flex-start;margin:0">
+          <label class="btn sm" for="pfFile" style="cursor:pointer">تغيير الصورة</label>
+          <input id="pfFile" type="file" accept="image/*" hidden>
+          <button class="btn danger sm" id="pfRemove" type="button" hidden>حذف الصورة</button>
         </div>
-        <div id="pollList" class="sp-list"></div>
+        <label for="pfBio" style="display:grid;gap:6px;font-weight:500">النبذة عنك
+          <textarea id="pfBio" rows="2" maxlength="120" placeholder="اكتب نبذة قصيرة عنك…" style="height:auto;resize:none"></textarea>
+        </label>
+        <div class="row" style="justify-content:flex-start;margin:0"><button class="btn sm" id="pfBioSave" type="button">حفظ النبذة</button></div>
       </div>
-      <div class="card" style="margin-top:16px;display:grid;gap:12px">
-        <h3>اقتراحات القروب 💡</h3>
-        <form class="composer" id="spForm"><textarea id="spIn" rows="1" maxlength="300" placeholder="اقترح شي للموقع…" aria-label="اقتراح"></textarea><button class="btn" type="submit">إرسال</button></form>
-        <div id="spList" class="sp-list"></div>
+      <div class="card" style="margin-top:16px;display:grid;gap:10px">
+        <h3>رمز الدخول</h3>
+        <div id="pwBox" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="card admin" id="pwAdmin" hidden style="margin-top:16px">
+        <h3>طلبات تغيير الرمز</h3>
+        <div class="sp-list" id="pwList"></div>
       </div>
     </section>
 
@@ -521,9 +526,10 @@ input[type=checkbox]{width:auto}
       <div class="card">
         <div class="dmhead"><h3>رسائل الضيوف</h3></div>
         <div class="gpick" id="gpick"></div>
-        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px">
+        <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:12px;align-items:center">
           <label class="chk" for="inChat"><input type="checkbox" id="inChat"> يكتب في الدردشة العامة</label>
           <label class="chk" for="inGames"><input type="checkbox" id="inGames"> يلعب الألعاب</label>
+          <button class="btn danger sm" id="inClear" type="button">مسح هذه المحادثة</button>
         </div>
         <div class="chat-list" id="inList"></div>
         <div class="typing" id="inTyping"></div>
@@ -773,7 +779,7 @@ function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=c
 var CROWN='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="var(--amber)" d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 10H5L3 8z"/><rect x="5" y="19" width="14" height="2" rx="1" fill="var(--amber)"/></svg>';
 function crown(){var s=el('span','crown');s.innerHTML=CROWN;s.title='المشرف';return s;}
 function nameEl(m){var s=el('span','nm');s.appendChild(document.createTextNode(m?m.name:'؟'));if(m&&m.admin)s.appendChild(crown());return s;}
-function avatar(m){var a=el('span','av',m.name.trim().charAt(0));a.style.background='hsl('+m.h+' 52% 40%)';return a;}
+function avatar(m){var a=el('span','av',m.name.trim().charAt(0));a.style.background='hsl('+m.h+' 52% 40%)';var p=S.profiles&&S.profiles[m.k];if(p&&p.photo){a.textContent='';a.style.backgroundImage='url('+p.photo+')';a.classList.add('ph');}return a;}
 function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
 function load(k){try{return localStorage.getItem(k)}catch(e){return null}}
 function clear(k){try{localStorage.removeItem(k)}catch(e){}}
@@ -804,7 +810,7 @@ function enter(m,fresh){
 $('loginForm').addEventListener('submit',function(e){
   e.preventDefault();
   var c=$('code').value.trim().toUpperCase(),f=null;
-  MEMBERS.forEach(function(m){if(m.code===c)f=m;});
+  MEMBERS.forEach(function(m){if(effCode(m)===c)f=m;});
   if(!f){$('loginErr').textContent='الرمز غير صحيح، تأكد وجرّب مرة ثانية.';return;}
   $('loginErr').textContent='';$('code').value='';unlockAudio();enter(f,true);
 });
@@ -891,7 +897,7 @@ function updateBadge(){
   if(unread>0&&currentTab!=='chat')b.appendChild(el('span','badge',String(unread)));
 }
 function clearUnread(){unread=0;updateTitle();updateBadge();}
-var TABORDER=['chat','games','members','space','dm','inbox'];
+var TABORDER=['chat','games','members','profile','dm','inbox'];
 function showTab(name,instant){
   var prev=currentTab;currentTab=name;
   var dir=TABORDER.indexOf(name)>TABORDER.indexOf(prev)?-1:1;
@@ -906,7 +912,7 @@ function showTab(name,instant){
   if(name==='chat'){clearUnread();scrollBottom();markRead();}else updateBadge();
   if(name==='games')setTimeout(function(){fxResize();renderChess(true);},40);
   if(name==='dm'||name==='inbox')renderDmUI();
-  if(name==='space'){markSpaceSeen();renderSpace();}else renderSpaceBadge();
+  if(name==='profile')renderProfile();else renderProfileBadge();
 }
 document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){unlockAudio();showTab(b.dataset.tab);});});
 document.addEventListener('visibilitychange',function(){if(!document.hidden&&me&&currentTab==='chat'){clearUnread();markRead();}});
@@ -1262,6 +1268,7 @@ function renderMembers(){
     var li=el('li');li.appendChild(avatar(m));
     var who=el('div','who');who.appendChild(nameEl(m));
     var sn=el('span','seen');sn.appendChild(el('span','dot'+(isOn(m.k)?' on':'')));sn.appendChild(el('span',null,seenText(m.k)));who.appendChild(sn);
+    var pr0=S.profiles[m.k];if(pr0&&pr0.bio)who.appendChild(el('span','bio',pr0.bio));
     li.appendChild(who);
     if(m.admin)li.appendChild(el('span','tag','مشرف'));
     if(m.guest){
@@ -2024,6 +2031,7 @@ function renderThread(box,gk){
     var row=el('div','msg'+(mine?' mine':'')+(isNew?' new':'')+(who.guest&&!mine?' gm':''));
     row.appendChild(avatar(who));
     var b=el('div','bubble'),meta=el('div','meta');meta.appendChild(nameEl(who));meta.appendChild(el('span',null,fmtTime(m.ts)));
+    if(me.admin){var dd=el('button','del','حذف');dd.type='button';dd.setAttribute('aria-label','حذف الرسالة');dd.addEventListener('click',function(){guard(db.doc('dm/'+gk+'/'+m.id).delete());});meta.appendChild(dd);}
     b.appendChild(meta);var tx=el('div','txt');tx.textContent=m.text||'';b.appendChild(tx);
     if(m===lastMineDm){var ptr=DM.dmr[gk+(me.guest?'f':'g')]||0,sn=ptr>=m.ts;b.appendChild(el('div','dmseen'+(sn?' on':''),sn?'شافها ✓✓':'أُرسلت ✓'));}
     row.appendChild(b);box.appendChild(row);
@@ -2094,142 +2102,118 @@ function welcome(m){
 
 ['dmIn','inIn'].forEach(function(id){$(id).addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$(id==='dmIn'?'dmForm':'inForm').requestSubmit();}});});
 
-/* ---------- مساحة قروبنا ---------- */
-S.updates=[];S.suggest=[];
-var SPACE_LOG=[
-  {t:'الضيوف والرسائل الخاصة',x:'ثلاث حسابات ضيوف تشوف الدردشة وتراسل المؤسس، والصلاحيات بيد رياد.'},
-  {t:'الشطرنج',x:'العب ضد صديقك أو ضد البوت بثلاث مستويات، بأنميشن وأصوات.'},
-  {t:'أنميشن وأصوات',x:'شاشة دخول، تنقل سلس بين التبويبات، وأصوات للإرسال واللعب.'},
-  {t:'يكتب…',x:'تشوف مين يكتب الحين، وطيارة ورقية لما ترسل.'}
-];
-var STATUS={'':'جديد',review:'قيد النظر',done:'تم التنفيذ',no:'مرفوض'};
-var spaceKnown={u:null,s:null};
-function spaceSeen(){return +(load('qrobna_space')||0);}
-function fmtDay(ts){try{return new Date(ts).toLocaleDateString('ar-SA',{day:'numeric',month:'short'})+' · '+fmtTime(ts);}catch(e){return '';}}
-function spaceNewest(){var m=0;S.updates.concat(S.suggest,S.polls).forEach(function(x){if(x.ts>m)m=x.ts;});return m;}
-function markSpaceSeen(){save('qrobna_space',String(Math.max(Date.now(),spaceNewest())));}
-function renderSpaceBadge(){
+/* ---------- profile ---------- */
+S.profiles={};S.pw={};S.pwreq={};
+function effCode(m){var o=S.pw[m.k];return (o&&o.code)||m.code;}
+function saveProfile(patch){var o=Object.assign({photo:'',bio:''},S.profiles[me.k]||{},patch);return guard(db.doc('profiles/'+me.k).set(o));}
+function setMeAv(){if(!me)return;$('meAv').textContent='';$('meAv').appendChild(avatar(me));}
+function onProfiles(s){
+  S.profiles={};s.docs.forEach(function(d){S.profiles[d.id]=d.data();});
   if(!me)return;
-  var n=0,seen=spaceSeen();
-  S.updates.concat(S.polls).forEach(function(u){if(u.ts>seen&&u.k!==me.k)n++;});
-  if(me.admin)S.suggest.forEach(function(x){if(x.ts>seen&&x.k!==me.k)n++;});
-  var b=$('t-space');b.textContent='المساحة';
-  if(n>0&&currentTab!=='space')b.appendChild(el('span','badge',String(n)));
+  setMeAv();renderChat();renderOnline();renderMembers();renderScore();renderProfile();renderDmUI();
 }
-function renderSpace(){
+$('pfFile').addEventListener('change',function(){
+  var f=this.files&&this.files[0];this.value='';if(!f)return;
+  if(!/^image\//.test(f.type)){toast('اختر صورة.');return;}
+  var url=URL.createObjectURL(f),img=new Image();
+  img.onload=function(){
+    var n=192,cv=document.createElement('canvas');cv.width=cv.height=n;var c=cv.getContext('2d');
+    var sz=Math.min(img.width,img.height),sx=(img.width-sz)/2,sy=(img.height-sz)/2;
+    c.drawImage(img,sx,sy,sz,sz,0,0,n,n);URL.revokeObjectURL(url);
+    saveProfile({photo:cv.toDataURL('image/jpeg',.8)}).then(function(){toast('تم تغيير الصورة');snd('login');});
+  };
+  img.onerror=function(){toast('تعذّر قراءة الصورة.');};
+  img.src=url;
+});
+$('pfRemove').addEventListener('click',function(){saveProfile({photo:''}).then(function(){toast('تم حذف الصورة');});});
+$('pfBioSave').addEventListener('click',function(){saveProfile({bio:$('pfBio').value.trim().slice(0,120)}).then(function(){toast('تم حفظ النبذة');snd('tick');});});
+function pwConflict(c){return MEMBERS.some(function(x){return x.k!==me.k&&effCode(x)===c;});}
+function pwSave(){
+  var c=($('pwNew').value||'').trim().toUpperCase();
+  if(!/^[A-Z0-9]{3,12}$/.test(c)){toast('الرمز من 3 إلى 12 حرف إنجليزي أو رقم.');return;}
+  if(pwConflict(c)){toast('هذا الرمز مستخدم، اختر غيره.');return;}
+  guard(db.doc('pw/'+me.k).set({code:c,ts:Date.now()})).then(function(){
+    if(!me.admin)db.doc('pwreq/'+me.k).set({status:'done',ts:Date.now()}).catch(function(){});
+    $('pwNew').value='';toast('تم تغيير الرمز. استخدمه في الدخول القادم.');snd('login');
+  });
+}
+function pwRequest(){guard(db.doc('pwreq/'+me.k).set({status:'pending',ts:Date.now()})).then(function(){toast('وصل طلبك للمؤسس.');});}
+function pendingCount(){return Object.keys(S.pwreq).filter(function(k){return (S.pwreq[k]||{}).status==='pending'&&byKey(k);}).length;}
+function renderProfileBadge(){
+  if(!me)return;var b=$('t-profile'),n=me.admin?pendingCount():0;
+  b.textContent='الملف';if(n>0&&currentTab!=='profile')b.appendChild(el('span','badge',String(n)));
+}
+function renderProfile(){
   if(!me)return;
-  if(currentTab==='space')markSpaceSeen();
-  renderSpaceBadge();
-  $('spPost').hidden=!me.admin;renderPolls();
-  var ul=$('spUpdates');ul.textContent='';
-  S.updates.forEach(function(u){
-    var c=el('div','sp-item');
-    var h=el('div','sp-h');h.appendChild(el('b',null,u.title||'تحديث'));h.appendChild(el('span','small',fmtDay(u.ts)));
-    if(me.admin){var d=el('button','del','حذف');d.type='button';d.addEventListener('click',function(){guard(db.doc('updates/'+u.id).delete());});h.appendChild(d);}
-    c.appendChild(h);c.appendChild(el('p','sp-t',u.text||''));ul.appendChild(c);
-  });
-  SPACE_LOG.forEach(function(u){
-    var c=el('div','sp-item built');
-    var h=el('div','sp-h');h.appendChild(el('b',null,u.t));h.appendChild(el('span','tag','ضمن النسخة'));
-    c.appendChild(h);c.appendChild(el('p','sp-t',u.x));ul.appendChild(c);
-  });
-  var sl=$('spList');sl.textContent='';
-  if(!S.suggest.length)sl.appendChild(el('p','empty','ما فيه اقتراحات بعد. كن أول واحد!'));
-  S.suggest.forEach(function(x){
-    var who=byKey(x.k),c=el('div','sp-item sug');
-    var h=el('div','sp-h');
-    if(who)h.appendChild(avatar(who));
-    var nm=el('div','who');nm.appendChild(nameEl(who));nm.appendChild(el('span','small',fmtDay(x.ts)));h.appendChild(nm);
-    var st=el('span','tag st-'+(x.status||'new'),STATUS[x.status||'']||'جديد');h.appendChild(st);
-    c.appendChild(h);c.appendChild(el('p','sp-t',x.text||''));
+  var av=$('pfAv');av.textContent='';var a=avatar(me);a.classList.add('big');av.appendChild(a);
+  $('pfName').textContent='';$('pfName').appendChild(nameEl(me));
+  $('pfRole').textContent=me.admin?'المؤسس':(me.guest?'ضيف':'عضو');
+  var pr=S.profiles[me.k]||{};
+  $('pfRemove').hidden=!pr.photo;
+  if(document.activeElement!==$('pfBio'))$('pfBio').value=pr.bio||'';
+  var box=$('pwBox');box.textContent='';
+  var st=(S.pwreq[me.k]||{}).status||'';
+  if(me.admin||st==='approved'){
+    box.appendChild(el('p','small',me.admin?'تقدر تغيّر رمزك مباشرة.':'المؤسس وافق على طلبك. اكتب رمزك الجديد.'));
+    var line=el('div','line');var inp=el('input');inp.id='pwNew';inp.type='text';inp.maxLength=12;inp.dir='ltr';inp.autocomplete='off';inp.placeholder='الرمز الجديد (3-12 حرف/رقم)';inp.setAttribute('aria-label','الرمز الجديد');
+    var bt=el('button','btn sm','حفظ');bt.type='button';bt.addEventListener('click',pwSave);
+    line.appendChild(inp);line.appendChild(bt);box.appendChild(line);
+  }else if(st==='pending'){
+    box.appendChild(el('p','small','⏳ طلبك بانتظار موافقة المؤسس…'));
+  }else{
+    box.appendChild(el('p','small',st==='denied'?'المؤسس رفض الطلب السابق.':'تغيير رمز الدخول يحتاج إذن من المؤسس.'));
+    var rb=el('button','btn sm','اطلب إذن تغيير الرمز');rb.type='button';rb.addEventListener('click',pwRequest);box.appendChild(rb);
+  }
+  renderPwAdmin();renderProfileBadge();
+}
+function renderPwAdmin(){
+  var card=$('pwAdmin');card.hidden=!me.admin;if(!me.admin)return;
+  var ul=$('pwList');ul.textContent='';
+  MEMBERS.filter(function(m){return !m.admin;}).forEach(function(m){
+    var st=(S.pwreq[m.k]||{}).status||'',custom=!!(S.pw[m.k]&&S.pw[m.k].code);
+    var row=el('div','sp-item');var h=el('div','sp-h');h.appendChild(avatar(m));h.appendChild(nameEl(m));
+    h.appendChild(el('span','tag'+(st==='pending'?' muted':''),st==='pending'?'يطلب إذن':(st==='approved'?'مسموح له':(custom?'رمز مخصص':'رمز افتراضي'))));row.appendChild(h);
     var f=el('div','sp-f');
-    var likes=Object.keys(x.likes||{}),liked=!!(x.likes&&x.likes[me.k]);
-    var lb=el('button','btn ghost sm'+(liked?' on':''),'👍 '+likes.length);lb.type='button';lb.setAttribute('aria-pressed',liked?'true':'false');
-    lb.addEventListener('click',function(){
-      var o=Object.assign({},x);delete o.id;o.likes=Object.assign({},x.likes||{});
-      if(liked)delete o.likes[me.k];else{o.likes[me.k]=true;snd('tick');}
-      guard(db.doc('suggest/'+x.id).set(o));
+    function btn(t,cls,fn){var b=el('button','btn sm '+cls,t);b.type='button';b.addEventListener('click',fn);f.appendChild(b);}
+    if(st!=='approved')btn('سماح بتغيير الرمز','',function(){guard(db.doc('pwreq/'+m.k).set({status:'approved',ts:Date.now()}));});
+    if(st==='pending')btn('رفض','danger',function(){guard(db.doc('pwreq/'+m.k).set({status:'denied',ts:Date.now()}));});
+    if(custom)btn('إرجاع الرمز الأصلي','ghost',function(){guard(db.doc('pw/'+m.k).delete());guard(db.doc('pwreq/'+m.k).delete());});
+    row.appendChild(f);ul.appendChild(row);
+  });
+}
+var pwKnown=null;
+function onPw(kind,s){
+  var map={};s.docs.forEach(function(d){map[d.id]=d.data();});
+  if(kind==='pw'){S.pw=map;if(me)renderProfile();return;}
+  var prev=S.pwreq;S.pwreq=map;
+  if(pwKnown===null)pwKnown=true;
+  else if(me){
+    Object.keys(map).forEach(function(k){
+      var st=(map[k]||{}).status,old=(prev[k]||{}).status;if(st===old)return;
+      if(me.admin&&st==='pending'&&k!==me.k){var w=byKey(k);beep('mention');toast((w?w.name:'')+' يطلب إذن تغيير رمز الدخول');}
+      if(k===me.k&&st==='approved'){beep('mention');toast('المؤسس وافق، تقدر تغيّر رمزك الحين.');}
+      if(k===me.k&&st==='denied')toast('المؤسس رفض طلب تغيير الرمز.');
     });
-    f.appendChild(lb);
-    if(me.admin){
-      var sel=el('select');sel.setAttribute('aria-label','حالة الاقتراح');
-      Object.keys(STATUS).forEach(function(k){var o=el('option',null,STATUS[k]);o.value=k;if((x.status||'')===k)o.selected=true;sel.appendChild(o);});
-      sel.addEventListener('change',function(){var o=Object.assign({},x);delete o.id;o.status=sel.value;guard(db.doc('suggest/'+x.id).set(o));});
-      f.appendChild(sel);
+  }
+  if(me)renderProfile();
+}
+twoStep($('clearGuests'),'حذف رسائل الضيوف من الدردشة',async function(){
+  try{
+    var n=0;
+    for(var i=0;i<S.msgs.length;i++){
+      var m=S.msgs[i],w=byKey(m.k);
+      if(w&&w.guest){await db.doc('msgs/'+m.id).delete();if(m.voice)await db.doc('voices/'+m.voice.id).delete();n++;}
     }
-    if(me.admin||x.k===me.k){var d=el('button','del','حذف');d.type='button';d.addEventListener('click',function(){guard(db.doc('suggest/'+x.id).delete());});f.appendChild(d);}
-    c.appendChild(f);sl.appendChild(c);
-  });
-}
-function onSpace(kind,s){
-  var arr=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;});
-  var known=spaceKnown[kind];
-  if(kind==='u')S.updates=arr;else S.suggest=arr;
-  if(known===null){var m={};arr.forEach(function(x){m[x.id]=1;});spaceKnown[kind]=m;}
-  else arr.forEach(function(x){
-    if(known[x.id])return;known[x.id]=1;
-    if(!me||x.k===me.k||currentTab==='space')return;
-    if(kind==='u'){beep('msg');toast('تحديث جديد في المساحة: '+(x.title||''));}
-    else if(me.admin){beep('msg');var w=byKey(x.k);toast('اقتراح جديد من '+(w?w.name:'')+': '+(x.text||'').slice(0,50));}
-  });
-  renderSpace();
-}
-$('spForm').addEventListener('submit',function(e){
-  e.preventDefault();var v=$('spIn').value.trim();if(!v||!db||!me)return;
-  $('spIn').value='';snd('send');
-  guard(db.collection('suggest').add({k:me.k,text:v.slice(0,300),ts:Date.now(),status:''})).then(function(){toast('وصل اقتراحك، شكراً!');});
+    toast(n?'تم حذف '+n+' رسالة للضيوف':'ما فيه رسائل للضيوف.');
+  }catch(e){toast('تعذّر الحذف، جرّب مرة ثانية.');}
 });
-$('spPostBtn').addEventListener('click',function(){
-  var t=$('spTitle').value.trim(),x=$('spText').value.trim();if(!t||!x)return;
-  $('spTitle').value='';$('spText').value='';snd('send');
-  guard(db.collection('updates').add({k:me.k,title:t.slice(0,60),text:x.slice(0,500),ts:Date.now()})).then(function(){toast('تم النشر');});
-});
-
-/* ---------- polls ---------- */
-S.polls=[];var pollKnown=null;
-function pollTotals(p){var c=(p.opts||[]).map(function(){return 0;});Object.keys(p.votes||{}).forEach(function(k){var i=p.votes[k];if(c[i]!=null)c[i]++;});return c;}
-function savePoll(p,patch){var o=Object.assign({},p,patch);delete o.id;return guard(db.doc('polls/'+p.id).set(o));}
-function renderPolls(){
-  if(!me)return;
-  var box=$('pollList');box.textContent='';$('pollNew').hidden=!me.admin;
-  if(!S.polls.length){box.appendChild(el('p','small','ما فيه استطلاعات حالياً.'));return;}
-  S.polls.forEach(function(p){
-    var c=el('div','sp-item poll'),cnt=pollTotals(p),tot=0;cnt.forEach(function(n){tot+=n;});
-    var h=el('div','sp-h');h.appendChild(el('b',null,p.q));h.appendChild(el('span','tag',p.closed?'مغلق':tot+' صوت'));c.appendChild(h);
-    var mine=(p.votes||{})[me.k];
-    (p.opts||[]).forEach(function(o,i){
-      var b=el('button','popt'+(mine===i?' mine':''));b.type='button';b.disabled=!!p.closed;
-      var pct=tot?Math.round(cnt[i]/tot*100):0,fill=el('i','pfill');fill.style.width='0%';b.appendChild(fill);
-      b.appendChild(el('span','plab',(mine===i?'✓ ':'')+o));b.appendChild(el('span','ppct',pct+'% · '+cnt[i]));
-      requestAnimationFrame(function(){requestAnimationFrame(function(){fill.style.width=pct+'%';});});
-      b.addEventListener('click',function(){var v=Object.assign({},p.votes||{});v[me.k]=i;snd('tick');savePoll(p,{votes:v});});
-      c.appendChild(b);
-    });
-    if(me.admin){
-      var f=el('div','sp-f');
-      var cl=el('button','btn ghost sm',p.closed?'فتح التصويت':'إغلاق التصويت');cl.type='button';cl.addEventListener('click',function(){savePoll(p,{closed:!p.closed});});f.appendChild(cl);
-      var d=el('button','del','حذف');d.type='button';d.addEventListener('click',function(){guard(db.doc('polls/'+p.id).delete());});f.appendChild(d);
-      c.appendChild(f);
-    }
-    box.appendChild(c);
-  });
-}
-function onPolls(s){
-  var arr=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;});
-  S.polls=arr;
-  if(pollKnown===null){pollKnown={};arr.forEach(function(x){pollKnown[x.id]=1;});}
-  else arr.forEach(function(x){
-    if(pollKnown[x.id])return;pollKnown[x.id]=1;
-    if(!me||x.k===me.k||currentTab==='space')return;
-    beep('mention');toast('استطلاع جديد: '+x.q);
-  });
-  renderSpace();
-}
-$('pollBtn').addEventListener('click',function(){
-  var q=$('pollQ').value.trim(),opts=['pollO1','pollO2','pollO3','pollO4'].map(function(i){return $(i).value.trim();}).filter(Boolean);
-  if(!q||opts.length<2){toast('اكتب السؤال وخيارين على الأقل.');return;}
-  ['pollQ','pollO1','pollO2','pollO3','pollO4'].forEach(function(i){$(i).value='';});snd('send');
-  guard(db.collection('polls').add({k:me.k,q:q.slice(0,120),opts:opts.map(function(o){return o.slice(0,50);}),ts:Date.now()})).then(function(){toast('تم نشر الاستطلاع');});
+twoStep($('inClear'),'مسح هذه المحادثة',async function(){
+  if(!DM.cur)return;
+  try{
+    var th=dmThread(DM.cur).slice();
+    for(var i=0;i<th.length;i++)await db.doc('dm/'+DM.cur+'/'+th[i].id).delete();
+    toast('تم مسح المحادثة');
+  }catch(e){toast('تعذّر المسح، جرّب مرة ثانية.');}
 });
 
 /* ---------- reactions ---------- */
@@ -2298,7 +2282,7 @@ $('dmIn').addEventListener('input',function(){sendDmTyping(!!$('dmIn').value.tri
 $('inIn').addEventListener('input',function(){sendDmTyping(!!$('inIn').value.trim(),DM.cur);});
 
 /* ---------- render all + data wiring ---------- */
-function renderAll(){renderSpace();renderOnline();renderMeta();renderChat();renderXO();renderRPS();renderChess(true);renderScore();renderMembers();renderGates();renderDmUI();}
+function renderAll(){renderProfile();renderOnline();renderMeta();renderChat();renderXO();renderRPS();renderChess(true);renderScore();renderMembers();renderGates();renderDmUI();}
 
 /* ---------- Firebase Realtime Database adapter ---------- */
 var FIREBASE_CONFIG={
@@ -2401,9 +2385,9 @@ async function init(){
     S.scores={};s.docs.forEach(function(d){S.scores[d.id]=(d.data().wins)||0;});renderScore();
   },dbErr);
   db.collection('typing').onSnapshot(onTyping,dbErr);
-  db.collection('polls').orderBy('ts','desc').limit(10).onSnapshot(onPolls,dbErr);
-  db.collection('updates').orderBy('ts','desc').limit(30).onSnapshot(function(s){onSpace('u',s);},dbErr);
-  db.collection('suggest').orderBy('ts','desc').limit(60).onSnapshot(function(s){onSpace('s',s);},dbErr);
+  db.collection('profiles').onSnapshot(onProfiles,dbErr);
+  db.collection('pw').onSnapshot(function(s){onPw('pw',s);},dbErr);
+  db.collection('pwreq').onSnapshot(function(s){onPw('pwreq',s);},dbErr);
   setInterval(renderTyping,1000);
   db.collection('reads').onSnapshot(function(s){S.reads={};s.docs.forEach(function(d){S.reads[d.id]=d.data();});renderSeen();},dbErr);
   try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});}catch(e){}

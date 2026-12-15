@@ -364,6 +364,16 @@ input[type=checkbox]{width:auto}
 #pfBio{font:inherit;color:var(--fg);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 14px;width:100%}
 #pwBox .line{display:flex;gap:10px;align-items:center}
 #pwBox .line>:first-child{flex:1;min-width:0}
+.pluslink{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:7px 14px;border-radius:14px;text-decoration:none;color:#2a1a00;background:linear-gradient(135deg,#ffd166,#d9962b 55%,#b8791a);box-shadow:0 4px 18px rgba(217,150,43,.4);position:relative;overflow:hidden}
+.pluslink b{font-family:var(--font-display);font-size:1.05rem}.pluslink small{margin-inline-start:auto;opacity:.75;font-weight:600}
+.pluslink::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:plsh 3.4s ease-in-out infinite}
+@keyframes plsh{60%,100%{transform:translateX(120%)}}
+.xglist{display:grid;gap:10px;margin-top:10px}
+.xgb{display:flex;align-items:center;gap:12px;width:100%;text-align:start;padding:10px 14px;border-radius:14px;border:1.5px solid color-mix(in srgb,var(--amber) 55%,var(--line));background:linear-gradient(160deg,color-mix(in srgb,var(--amber) 12%,var(--surface)),var(--surface));color:var(--fg);transition:transform .15s}
+.xgb:active{transform:scale(.98)}
+.xgi{font-size:2rem;line-height:1}.xgt{display:grid;flex:1;min-width:0}.xgt small{color:var(--muted);line-height:1.4}
+.xgp{background:linear-gradient(135deg,#ffd166,#d9962b);color:#2a1a00;font-weight:700;border-radius:10px;padding:2px 14px}
+@media(prefers-reduced-motion:reduce){.pluslink::after{animation:none}}
 </style>
 </head>
 <body>
@@ -397,6 +407,7 @@ input[type=checkbox]{width:auto}
           <button class="btn ghost sm" id="logout" type="button">خروج</button>
         </div>
       </div>
+      <a id="plusLink" class="pluslink" href="plus.html" hidden><span>👑</span><b>قروبنا +</b><small>الموقع الخاص</small></a>
       <div class="tabs" role="tablist">
         <button role="tab" id="t-chat" aria-selected="true" data-tab="chat">الدردشة</button>
         <button role="tab" id="t-games" aria-selected="false" data-tab="games">الألعاب</button>
@@ -433,6 +444,11 @@ input[type=checkbox]{width:auto}
       <div class="games">
         <div class="card" id="xoCard"></div>
         <div class="card" id="rpsCard"></div>
+        <div class="card board-wide" id="xgCard" hidden>
+          <h3>ألعاب مختارة ⭐</h3>
+          <p class="note">ألعاب إضافية اختارها المؤسس. سجّل أفضل نتيجة وتصدّر القائمة.</p>
+          <div class="xglist" id="xgList"></div>
+        </div>
         <div class="card board-wide chesscard" id="chessCard">
           <h3>شطرنج ♛</h3>
           <p class="note">العب ضد صديق أو ضد البوت (سهل / متوسط / صعب). اضغط القطعة ثم الخانة.</p>
@@ -544,6 +560,7 @@ input[type=checkbox]{width:auto}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="games.js"></script>
 <script id="chessEngine">
 var ChessEngine=(function(){
 var START='rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
@@ -1232,7 +1249,20 @@ function renderMeta(){
   var p=$('pinned');
   if(S.meta.pinned){p.hidden=false;p.textContent='';p.appendChild(el('b',null,'مثبتة:'));p.appendChild(el('span',null,S.meta.pinned));}
   else p.hidden=true;
-  renderMembers();renderGates();renderRPS();renderDmUI();
+  renderMembers();renderGates();renderRPS();renderDmUI();renderPlus();
+}
+function plusOk(){return !!me&&(me.admin||!!(S.meta.plus&&S.meta.plus[me.k]));}
+function renderPlus(){
+  var pl=$('plusLink');if(pl)pl.hidden=!plusOk();
+  var ids=(S.meta.plusGames||[]).filter(function(x){return window.QG&&QG.byId[x];}),card=$('xgCard'),box=$('xgList');
+  card.hidden=!me||!ids.length;if(card.hidden)return;
+  box.textContent='';
+  ids.forEach(function(id){
+    var g=QG.byId[id],b=el('button','xgb');b.type='button';
+    b.appendChild(el('span','xgi',g.icon));var d=el('span','xgt');d.appendChild(el('b',null,g.name));d.appendChild(el('small',null,g.desc));b.appendChild(d);b.appendChild(el('span','xgp','العب'));
+    b.addEventListener('click',function(){unlockAudio();if(!needPlay())return;QG.play(id,QG.hostFor(db,me,byKey));});
+    box.appendChild(b);
+  });
 }
 function saveMeta(patch){return guard(db.doc('meta/settings').set(Object.assign({},S.meta,patch)));}
 
@@ -2282,7 +2312,7 @@ $('dmIn').addEventListener('input',function(){sendDmTyping(!!$('dmIn').value.tri
 $('inIn').addEventListener('input',function(){sendDmTyping(!!$('inIn').value.trim(),DM.cur);});
 
 /* ---------- render all + data wiring ---------- */
-function renderAll(){renderProfile();renderOnline();renderMeta();renderChat();renderXO();renderRPS();renderChess(true);renderScore();renderMembers();renderGates();renderDmUI();}
+function renderAll(){renderPlus();renderProfile();renderOnline();renderMeta();renderChat();renderXO();renderRPS();renderChess(true);renderScore();renderMembers();renderGates();renderDmUI();}
 
 /* ---------- Firebase Realtime Database adapter ---------- */
 var FIREBASE_CONFIG={

@@ -107,6 +107,21 @@ main{padding-block:16px calc(40px + env(safe-area-inset-bottom,0px))}
 .arow{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:10px;background:rgba(217,169,54,.06)}.arow span{flex:1}
 .arow input{width:22px;height:22px;accent-color:var(--gold)}
 #toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:150;background:var(--gold2);color:#2a1a00;font-weight:600;border-radius:999px;padding:6px 18px;animation:pop .3s}
+/* ++ */
+.pptab .ppt{background:linear-gradient(90deg,#b8791a,#fff2b0,#ffd166,#b8791a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 2.4s linear infinite;font-weight:800}
+.pptab[aria-selected="true"] .ppt{background:none;color:#2a1a00;-webkit-text-fill-color:#2a1a00;animation:none}
+.pptab .ic{animation:twk 1.8s ease-in-out infinite}@keyframes twk{50%{transform:scale(1.25) rotate(14deg);filter:drop-shadow(0 0 6px #ffd166)}}
+.ppx{position:relative;overflow:hidden;text-align:center;display:grid;gap:12px;justify-items:center;padding:34px 16px;border-color:var(--gold);box-shadow:0 0 40px rgba(217,169,54,.25),inset 0 0 60px rgba(217,169,54,.08)}
+.ppx>*{position:relative;z-index:1}
+.ppx::before{content:"";position:absolute;inset:-40%;background:conic-gradient(from 0deg,transparent,rgba(255,209,102,.22),transparent 30%);animation:spin 7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.ppcrown{font-size:3.6rem;animation:flt 3s ease-in-out infinite}@keyframes flt{50%{transform:translateY(-8px)}}
+.pph{font-size:2.6rem;background:linear-gradient(90deg,#b8791a,#fff2b0,#ffd166,#b8791a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 2.4s linear infinite}
+.ppsub{color:var(--mut)}.pplock{font-size:2rem}
+.ppgo{padding:10px 28px;font-size:1.05rem;text-decoration:none;display:inline-block;animation:glow 2s ease-in-out infinite}@keyframes glow{50%{box-shadow:0 0 24px rgba(255,209,102,.7)}}
+.ppd{position:absolute!important;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--gold2);opacity:0;animation:rise 4s linear infinite;z-index:0}
+.req{color:var(--gold2);font-style:normal;font-size:.8rem}
+.arow b{width:30px;text-align:center}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -124,8 +139,7 @@ main{padding-block:16px calc(40px + env(safe-area-inset-bottom,0px))}
   <div class="top" style="margin-top:10px"><div class="chip" id="meChip"></div><span class="small" id="roleTxt"></span></div>
   <nav class="tabs" role="tablist" aria-label="أقسام قروبنا+">
     <button role="tab" id="t-hub" data-tab="hub" aria-selected="true"><span class="ic">🎮</span>مركز الألعاب</button>
-    <button role="tab" id="t-bot" data-tab="bot" aria-selected="false"><span class="ic">🤖</span>البوت</button>
-    <button role="tab" id="t-puz" data-tab="puz" aria-selected="false" hidden><span class="ic">🧩</span>الألغاز اليومية</button>
+    <button role="tab" id="t-pp" data-tab="pp" class="pptab" aria-selected="false"><span class="ic">✨</span><span class="ppt">قروبنا ++</span></button>
     <i class="ind" id="ind"></i>
   </nav>
 </header>
@@ -135,20 +149,8 @@ main{padding-block:16px calc(40px + env(safe-area-inset-bottom,0px))}
     <p class="small" id="hubNote" style="margin-bottom:12px"></p>
     <div class="grid" id="hubGrid"></div>
   </section>
-  <section id="p-bot" role="tabpanel" hidden>
-    <div class="card">
-      <div class="chat" id="chat" aria-live="polite"></div>
-      <div class="chips" id="chips"></div>
-      <form class="send" id="botForm"><input id="botIn" type="text" maxlength="200" autocomplete="off" placeholder="اسأل أو اطلب اقتراح…" aria-label="رسالة للبوت"><button class="btn" type="submit">إرسال</button></form>
-    </div>
-  </section>
-  <section id="p-puz" role="tabpanel" hidden>
-    <div class="pz-top card">
-      <div class="stats"><h2 class="gold">ألغاز اليوم</h2><span id="pzDate" class="small"></span></div>
-      <div class="dots" id="pzDots"></div>
-      <div class="stats"><span id="pzStreak"></span><span id="pzLeft" class="small"></span></div>
-    </div>
-    <div id="pzList"></div>
+  <section id="p-pp" role="tabpanel" hidden>
+    <div class="ppx card" id="ppCard"></div>
   </section>
 </main>
 </div>
@@ -166,7 +168,7 @@ var MEMBERS=[
  {k:'mz',name:'مازن صالح',h:265},{k:'kh',name:'خالد صلاح',h:340},
  {k:'a1',name:'ضيف 1',h:30,guest:true},{k:'a2',name:'ضيف 2',h:80,guest:true},{k:'a3',name:'ضيف 3',h:310,guest:true}];
 function byKey(k){for(var i=0;i<MEMBERS.length;i++)if(MEMBERS[i].k===k)return MEMBERS[i];return null;}
-var db=null,me=null,S={meta:{},msgs:[],presence:{},scores:{},profiles:{}},srvOff=0,tab='hub',ready=false;
+var db=null,me=null,S={ppreq:{},meta:{},msgs:[],presence:{},scores:{},profiles:{}},srvOff=0,tab='hub',ready=false;
 var AC=null;
 function tone(f,d,t,v,del){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();var a=AC,o=a.createOscillator(),g=a.createGain(),s=a.currentTime+(del||0);o.type=t||'sine';o.frequency.value=f;g.gain.setValueAtTime(.0001,s);g.gain.exponentialRampToValueAtTime(v||.1,s+.01);g.gain.exponentialRampToValueAtTime(.0001,s+d);o.connect(g);g.connect(a.destination);o.start(s);o.stop(s+d+.02);}catch(e){}}
 function snd(n){if(n==='tab'){tone(660,.05,'triangle',.07);tone(880,.05,'triangle',.05,.04);}else if(n==='ok'){[523,659,784,1047].forEach(function(f,i){tone(f,.25,'sine',.12,i*.08);});}else if(n==='no'){tone(200,.25,'sawtooth',.08);}else if(n==='msg'){tone(880,.1,'sine',.12);tone(1175,.1,'sine',.12,.1);}else tone(500,.04,'triangle',.06);}
@@ -256,22 +258,21 @@ function decide(){
   if(!allowed()){deny();return;}
   $('meChip').textContent='';$('meChip').appendChild(avatar(me));$('meChip').appendChild(el('span','',me.name));
   $('roleTxt').textContent=me.admin?'المؤسس':'مسموح لك بالدخول';
-  $('accessBtn').hidden=!me.admin;$('t-puz').hidden=!me.admin;
+  $('accessBtn').hidden=!me.admin;
   $('app').hidden=false;
   setTimeout(function(){var s=$('splash');if(s){s.classList.add('out');setTimeout(function(){s.remove();place();},700);}},1500);
-  renderHub();place();if(me.admin)initPuz();
-  botHello();
+  renderHub();renderPP();place();
 }
 function onMeta(s){
   S.meta=s.exists?s.data():{};
   if(!decided){decide();return;}
   if(!allowed()){location.replace('index.html');return;}
-  renderHub();if($('accessMod'))renderAccess();
+  renderHub();renderPP();if($('accessMod'))renderAccess();
 }
 function saveMeta(patch){return db.doc('meta/settings').get().then(function(s){var cur=s.exists?s.data():{};return db.doc('meta/settings').set(Object.assign({},cur,patch));});}
 
 /* ----- tabs ----- */
-var ORDER=['hub','bot','puz'];
+var ORDER=['hub','pp'];
 function place(){var b=document.querySelector('.tabs button[aria-selected="true"]'),i=$('ind');if(!b||!b.offsetWidth)return;i.style.width=b.offsetWidth+'px';i.style.height=b.offsetHeight+'px';i.style.transform='translateX('+b.offsetLeft+'px)';}
 window.addEventListener('resize',place);
 function showTab(n){
@@ -315,198 +316,37 @@ $('accessBtn').addEventListener('click',function(){
 });
 function renderAccess(){
   var m=$('accessMod');if(!m)return;var c=m.firstChild;c.textContent='';
-  c.appendChild(el('h2','gold','من يدخل قروبنا +؟'));
-  c.appendChild(el('p','small','المسموح لهم يظهر لهم زر "قروبنا +" في الموقع. غيرهم ما يشوفون شي.'));
+  c.appendChild(el('h2','gold','الدخول والصلاحيات'));
+  c.appendChild(el('p','small','"+" يفتح قروبنا + للعضو. "++" يفتح الموقع الأفخم (يحتاج "+" أولاً). عضو بدون "+" ما يشوف شي.'));
+  var h=el('div','arow');h.appendChild(el('span','small',''));h.appendChild(el('b','','+'));h.appendChild(el('b','','++'));c.appendChild(h);
   MEMBERS.filter(function(x){return !x.admin;}).forEach(function(x){
-    var r=el('label','arow');r.appendChild(avatar(x));r.appendChild(el('span','',x.name));
-    var cb=el('input');cb.type='checkbox';cb.checked=!!(S.meta.plus&&S.meta.plus[x.k]);
-    cb.addEventListener('change',function(){var map=Object.assign({},S.meta.plus||{});if(cb.checked)map[x.k]=true;else delete map[x.k];saveMeta({plus:map}).then(function(){toast(cb.checked?'تم السماح لـ '+x.name:'تم المنع');snd('tab');});});
-    r.appendChild(cb);c.appendChild(r);
+    var r=el('div','arow');r.appendChild(avatar(x));var nm=el('span','',x.name);if(S.ppreq&&S.ppreq[x.k]&&!(S.meta.pp&&S.meta.pp[x.k])){nm.appendChild(el('em','req',' · طلب ++'));}r.appendChild(nm);
+    var cb=el('input');cb.type='checkbox';cb.checked=!!(S.meta.plus&&S.meta.plus[x.k]);cb.setAttribute('aria-label','قروبنا + لـ '+x.name);
+    var c2=el('input');c2.type='checkbox';c2.checked=!!(S.meta.pp&&S.meta.pp[x.k]);c2.setAttribute('aria-label','قروبنا ++ لـ '+x.name);
+    cb.addEventListener('change',function(){var map=Object.assign({},S.meta.plus||{}),pp=Object.assign({},S.meta.pp||{});if(cb.checked)map[x.k]=true;else{delete map[x.k];delete pp[x.k];}saveMeta({plus:map,pp:pp}).then(function(){toast(cb.checked?'تم السماح لـ '+x.name:'تم المنع');snd('tab');});});
+    c2.addEventListener('change',function(){var map=Object.assign({},S.meta.plus||{}),pp=Object.assign({},S.meta.pp||{});if(c2.checked){pp[x.k]=true;map[x.k]=true;}else delete pp[x.k];saveMeta({plus:map,pp:pp}).then(function(){if(S.ppreq&&S.ppreq[x.k])db.doc('ppreq/'+x.k).delete().catch(function(){});toast(c2.checked?'تم فتح ++ لـ '+x.name:'تم إغلاق ++');snd('ok');});});
+    r.appendChild(cb);r.appendChild(c2);c.appendChild(r);
   });
   var b=el('button','btn','تم');b.type='button';b.addEventListener('click',function(){m.remove();});c.appendChild(b);
 }
 
-/* ----- bot ----- */
-function nrm(s){return String(s).toLowerCase().replace(/[ً-ْـ]/g,'').replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/[٠-٩]/g,function(d){return String('٠١٢٣٤٥٦٧٨٩'.indexOf(d));}).replace(/[^\w؀-ۿ+\-*/().\s×÷]/g,' ').replace(/\s+/g,' ').trim();}
-function pick(a){return a[Math.floor(Math.random()*a.length)];}
-function some(a,n){var b=a.slice(),r=[];while(r.length<n&&b.length)r.push(b.splice(Math.floor(Math.random()*b.length),1)[0]);return r;}
-var OUT=['كورنيش البحر مع قهوة','استراحة وشواء','مشي في الممشى بعد العصر','مول وسينما','ليلة ألعاب في استراحة','مخيم بر وجلسة نار','بولينغ','كارتينغ','بلياردو أو بينغ بونغ','تحدي رماية أو ليزر تاغ','غرفة هروب (Escape Room)','مقهى هادي مع ألعاب ورقية','مباراة كرة قدم خماسي','رحلة يوم لمكان ما زرتوه قبل'];
-var FOOD=['برغر','كبسة','مندي','شاورما','بيتزا','مشويات','سوشي','باستا','فطائر وعسل','بروستد','دجاج مقلي','مأكولات بحرية','ستيك','مطبق وحلويات','فلافل وفول'];
-var JOKES=['واحد قال لصاحبه: وش أحسن ساعة؟ قال: اللي تتأخر! لأن الناس تقول لك الوقت لسه بدري.','سألوا بخيل: وش تتمنى؟ قال: أتمنى أطلع من الدنيا وأنا ما صرفت شي.','واحد نسي مفتاحه داخل السيارة، قال: الحمد لله الأقفال تشتغل.','معلم سأل: مين يقول لي ٢+٢؟ قال طالب: أنا! بس لو أعرف تبي كم عشان أجاوبك.','واحد قال لدكتوره: أنا أنسى كل شي. قال له الدكتور: من متى؟ قال: من متى إيش؟'];
-var FACTS=['العسل ما يفسد أبداً إذا انحفظ صح، وُجد عسل صالح عمره آلاف السنين.','الأخطبوط عنده ثلاثة قلوب.','البرق أسخن من سطح الشمس بعدة مرات للحظة قصيرة.','قلب الروبيان موجود في رأسه.','الموز نبات عشبي مو شجرة.','أول رسالة نصية في التاريخ كانت "Merry Christmas" سنة 1992.','النحلة تزور آلاف الأزهار لتنتج ملعقة صغيرة من العسل.'];
-var MOTI=['كل شي صعب يصير سهل بعد ما تبدأ. ابدأ بخطوة صغيرة اليوم.','الي يصبر يكسب. خذ نفس وكمّل.','أنت أقوى من اللي تظنه، والأيام الثقيلة تعدّي.','لا تقارن بدايتك بنهاية غيرك.','ارتاح شوي، بس لا توقف.'];
-var RID=[['شيء له أسنان ولا يعض؟','المشط'],['يكتب ولا يقرأ؟','القلم'],['له عين ولا يرى؟','الإبرة'],['كلما أخذت منه كبر؟','الحفرة'],['يتكلم كل اللغات وهو لا يعرف أي لغة؟','الصدى'],['له رقبة ولا يملك رأساً؟','الزجاجة']];
-var IDEA_GAMES=function(){var a=window.QG?QG.games.map(function(g){return {t:g.icon+' '+g.name,id:g.id};}):[];return a;};
-var REPL=[];
-function say(t,acts,who){
-  var ch=$('chat'),m=el('div','m'+(who==='u'?' u':''));
-  if(who!=='u')m.appendChild(el('span','bav','✦'));
-  var b=el('div','bub',t);
-  if(acts&&acts.length){var d=el('div','acts');acts.forEach(function(a){var x=el('button','btn sm g',a.t);x.type='button';x.addEventListener('click',a.fn);d.appendChild(x);});b.appendChild(d);}
-  m.appendChild(b);ch.appendChild(m);ch.scrollTop=ch.scrollHeight;return m;
-}
-function botSay(t,acts){
-  var ty=el('div','m');ty.appendChild(el('span','bav','✦'));var b=el('div','bub');var d=el('span','td');d.innerHTML='<i></i><i></i><i></i>';b.appendChild(d);ty.appendChild(b);$('chat').appendChild(ty);$('chat').scrollTop=1e6;
-  setTimeout(function(){ty.remove();say(t,acts);snd('msg');},450+Math.random()*450);
-}
-function botHello(){
-  if($('chat').children.length)return;
-  say('أهلاً '+me.name.split(' ')[0]+'! أنا مساعد قروبنا+ المدمج.\nمو ذكاء اصطناعي، أفهم كلمات محددة وأعطيك اقتراحات: طلعات، أكل، ألعاب، نكت، قرعة، حساب، وإحصائيات الدردشة.\nاضغط أحد الأزرار تحت أو اكتب سؤالك.');
-  var q=[['🎮 اقترح لعبة','اقترح لعبة'],['🚗 وين نطلع؟','وين نطلع'],['🍽 وش ناكل؟','وش ناكل'],['😂 نكتة','نكتة'],['🧩 لغز','لغز'],['🎲 قرعة','قرعة'],['📊 إحصائيات','احصائيات'],['🟢 مين متصل؟','مين متصل'],['💡 مساعدة','مساعدة']],c=$('chips');
-  q.forEach(function(x){var b=el('button','',x[0]);b.type='button';b.addEventListener('click',function(){ask(x[1]);});c.appendChild(b);});
-}
-function members(){return MEMBERS.filter(function(x){return !x.guest;});}
-function stats(){
-  var ms=S.msgs;if(!ms.length)return 'ما لقيت رسائل في الدردشة بعد.';
-  var c={},today=0,hr={},t0=new Date();t0.setHours(0,0,0,0);
-  ms.forEach(function(m){if(m.sys)return;c[m.k]=(c[m.k]||0)+1;if(m.ts>=t0.getTime())today++;var h=new Date(m.ts).getHours();hr[h]=(hr[h]||0)+1;});
-  var top=Object.keys(c).sort(function(a,b){return c[b]-c[a];}).slice(0,3).map(function(k,i){var m=byKey(k);return (i+1)+'. '+(m?m.name:k)+' — '+c[k]+' رسالة';});
-  var bh=Object.keys(hr).sort(function(a,b){return hr[b]-hr[a];})[0];
-  return 'آخر '+ms.length+' رسالة في الدردشة:\n'+top.join('\n')+'\nرسائل اليوم: '+today+'\nأنشط ساعة: '+bh+':00';
-}
-function wins(){var k=Object.keys(S.scores).filter(function(x){return S.scores[x]>0&&byKey(x);}).sort(function(a,b){return S.scores[b]-S.scores[a];});if(!k.length)return 'ما فيه انتصارات مسجلة بعد.';return '🏆 ترتيب الفوز:\n'+k.slice(0,5).map(function(x,i){return (i+1)+'. '+byKey(x).name+' — '+S.scores[x];}).join('\n');}
-function calc(t){
-  var e=t.replace(/×|x(?=\s*\d)/g,'*').replace(/÷/g,'/').replace(/^احسب|^كم يساوي|=\s*$/g,'').trim();
-  if(!/^[\d+\-*/().\s]+$/.test(e)||!/\d/.test(e)||!/[+\-*/]/.test(e))return null;
-  try{var v=Function('"use strict";return ('+e+')')();if(typeof v!=='number'||!isFinite(v))return 'ما أقدر أحسبها.';return e+' = '+(Math.round(v*1e6)/1e6);}catch(x){return null;}
-}
-function ask(txt){
-  txt=(txt||'').trim();if(!txt)return;say(txt,null,'u');
-  var n=nrm(txt),has=function(){var h=' '+n+' ';for(var i=0;i<arguments.length;i++)if(h.indexOf(' '+arguments[i])>-1)return true;return false;};
-  var cr=calc(n);
-  if(cr){botSay(cr);return;}
-  if(has('مساعده','وش تقدر','وش تسوي','help')){botSay('أقدر أساعدك في:\n• اقتراح لعبة / طلعة / أكل\n• نكتة، معلومة، لغز، تحفيز\n• قرعة بين الأعضاء أو "اختر بين شاي او قهوة"\n• رمي عملة أو نرد\n• حساب مثل: 12*5+3\n• إحصائيات الدردشة وترتيب الفوز ومن متصل\n• الوقت والتاريخ');return;}
-  if(has('اختر بين')||(/ او /.test(' '+n+' ')&&n.split(' او ').length>1&&n.length<60)){
-    var body=n.replace(/^.*?بين/,'').replace(/^(اختار|اختر)/,''),opts=body.split(/ او |،|,/).map(function(x){return x.trim();}).filter(Boolean);
-    if(opts.length>=2){botSay('أختار: '+pick(opts)+' ✅');return;}
+/* ----- ++ teaser ----- */
+function ppOk(){return !!me&&(me.admin||!!(S.meta.pp&&S.meta.pp[me.k]));}
+function renderPP(){
+  var c=$('ppCard');if(!c)return;c.textContent='';
+  for(var i=0;i<14;i++){var d=el('i','ppd');d.style.cssText='left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*4)+'s;animation-duration:'+(3+Math.random()*3)+'s';c.appendChild(d);}
+  c.appendChild(el('div','ppcrown','👑'));
+  c.appendChild(el('h2','pph','قروبنا ++'));
+  c.appendChild(el('p','ppsub','الموقع الأفخم: ألعاب أكثر بكثير، وسقف القروب.'));
+  var row=el('div','row');row.style.justifyContent='center';
+  if(ppOk()){var a=el('a','btn ppgo','ادخل ✨');a.href='plusplus.html';row.appendChild(a);}
+  else{
+    c.appendChild(el('div','pplock','🔒'));
+    c.appendChild(el('p','small','الدخول بإذن من المؤسس فقط.'));
+    var req=S.ppreq&&S.ppreq[me.k],b=el('button','btn ppgo',req?'تم إرسال طلبك ✓':'اطلب الإذن');b.type='button';b.disabled=!!req;
+    b.addEventListener('click',function(){db.doc('ppreq/'+me.k).set({ts:Date.now()}).then(function(){toast('وصل طلبك للمؤسس');snd('ok');});});row.appendChild(b);
   }
-  if(has('قرعه','اسحب','مين يبدا','من يبدا','عشوايي','عشوائي','مين يدفع','من يدفع')){botSay('🎲 القرعة طلعت على: '+pick(members()).name);return;}
-  if(has('عمله','صوره او كتابه')){botSay('🪙 '+pick(['صورة','كتابة']));return;}
-  if(has('نرد','زهر')){botSay('🎲 طلع: '+(1+Math.floor(Math.random()*6)));return;}
-  if(has('العاب','لعبه','نلعب','ملل','زهقت','زهق','تسليه')){
-    var gs=some(IDEA_GAMES(),3);
-    botSay(gs.length?'جرّب واحدة من هذي:':'جرّب الشطرنج أو إكس أو أو حجر ورقة مقص في الموقع.',gs.map(function(g){return {t:g.t,fn:function(){QG.play(g.id,QG.hostFor(db,me,byKey));}};}));return;}
-  if(has('طلعه','نطلع','وين نروح','مشوار','سهره','ترفيه','كورنيش','وين')){botSay('اقتراحات الطلعة:\n• '+some(OUT,3).join('\n• '));return;}
-  if(has('اكل','عشا','غدا','فطور','مطعم','جوعان','ناكل')){botSay('اقتراحات الأكل:\n• '+some(FOOD,3).join('\n• '));return;}
-  if(has('نكته','اضحكني','ضحك','نكت')){botSay(pick(JOKES));return;}
-  if(has('معلومه','غريب','تعرف')){botSay('هل تعلم؟ '+pick(FACTS));return;}
-  if(has('لغز','الغاز')){var r=pick(RID);botSay('🧩 '+r[0],[{t:'اعرض الجواب',fn:function(){say('الجواب: '+r[1]);}}]);return;}
-  if(has('احصايي','احصاء','من اكثر','اكثر واحد','نشاط','كم رساله','الدردشه')){botSay(stats());return;}
-  if(has('ترتيب','الفوز','متصدر','اللوحه','فاز')){botSay(wins());return;}
-  if(has('مين متصل','من متصل','متصل','اونلاين','online')){var on=MEMBERS.filter(function(x){return isOn(x.k);});botSay(on.length?'🟢 متصل الآن:\n'+on.map(function(x){return '• '+x.name;}).join('\n'):'ما فيه أحد متصل الحين.');return;}
-  if(has('الساعه','الوقت','التاريخ','اليوم','كم الساعه')){botSay(new Date().toLocaleString('ar-SA',{timeZone:'Asia/Riyadh',dateStyle:'full',timeStyle:'short'}));return;}
-  if(has('حمسني','تحفيز','محبط','زعلان','تعبان','ضايق','احبط')){botSay(pick(MOTI));return;}
-  if(has('اقتراح','اقترح','شرايك','وش رايك')){botSay('اقتراح سريع:\n🚗 '+pick(OUT)+'\n🍽 '+pick(FOOD)+'\n🎮 '+(IDEA_GAMES().length?pick(IDEA_GAMES()).t:'شطرنج'));return;}
-  if(has('السلام','هلا','مرحبا','اهلا','صباح','مساء','هاي')){botSay(pick(['هلا والله! وش أقدر أسوي لك؟','أهلاً! جرّب تسألني عن لعبة أو طلعة أو أكل.','يا هلا! اكتب "مساعدة" لو تبي تعرف وش أقدر عليه.']));return;}
-  if(has('شكرا','مشكور','يعطيك')){botSay('العفو! أي وقت 🌟');return;}
-  botSay('ما فهمت قصدك 😅 أفهم كلمات محددة فقط. اكتب "مساعدة" أو اضغط أحد الأزرار.');
-}
-$('botForm').addEventListener('submit',function(e){e.preventDefault();var v=$('botIn').value;$('botIn').value='';ask(v);});
-
-/* ----- daily puzzles (founder only) ----- */
-var PB=[
- ['بيت ليس فيه أبواب ولا نوافذ؟',['بيضه','البيضه'],'تأكله وهو أول الدجاجة'],
- ['أخضر في الأرض، أسود في السوق، أحمر في البيت؟',['شاي','الشاي'],'تشربه ساخناً'],
- ['شيء كلما زاد نقص؟',['العمر','عمر'],'كل سنة يمر عليك'],
- ['ما هو الشيء الذي يجري ولا يمشي؟',['الماء','ماء','النهر','نهر'],'تشربه'],
- ['لي أوراق وليس لي أغصان؟',['الكتاب','كتاب'],'تقرأه'],
- ['إذا لمسته صاح؟',['الجرس','جرس'],'في المدرسة'],
- ['ما هو الشيء الذي كلما جفّ ابتلّ؟',['المنشفه','منشفه','الفوطه'],'بعد الاستحمام'],
- ['شيء إذا أطعمته عاش وإذا سقيته مات؟',['النار','نار'],'تحتاج حطب'],
- ['ما هو الشيء الذي تملكه لكن الآخرين يستخدمونه أكثر منك؟',['اسمك','الاسم','اسم'],'ينادونك به'],
- ['شيء تعطيه ثم تحتفظ به؟',['الوعد','وعد','الكلمه','كلمه'],'من أخلاق الكرام'],
- ['ما هو الحيوان الذي ينام وعيناه مفتوحتان؟',['السمك','سمك'],'يعيش في الماء'],
- ['يسمع بلا أذن ويتكلم بلا لسان؟',['الهاتف','هاتف','الجوال','جوال','التلفون'],'في جيبك'],
- ['له أسنان وليس له فم ويقطع الخشب؟',['المنشار','منشار'],'نجّار'],
- ['يدور حول العالم وهو في مكانه؟',['الطابع','طابع','الطابع البريدي'],'على الرسالة'],
- ['له رقبة ولا يملك رأساً؟',['الزجاجه','زجاجه','القاروره'],'تشرب منها'],
- ['أب وابنه عمرهما معاً 40 سنة، والأب أكبر بـ 30 سنة. كم عمر الابن؟',['5','خمس','خمسه'],'اطرح 30 من 40 ثم اقسم على 2'],
- ['كم عدد الأشهر التي فيها 28 يوماً؟',['12','اثنا عشر','كلها'],'كلها فيها 28 يوماً أو أكثر'],
- ['عندك 3 تفاحات وأخذت منها 2. كم تفاحة معك؟',['2','اثنين','اثنتان'],'أنت اللي أخذتها'],
- ['رقم إذا ضربته في نفسه وأضفت إليه 2 صار 66. ما هو؟',['8','ثمانيه'],'64 + 2'],
- ['5 عمال يبنون جداراً في 5 أيام. كم يوماً يحتاج عامل واحد؟',['25'],'5 × 5'],
- ['كم مرة تقدر تطرح 5 من 25؟',['1','مره','مره واحده','واحده'],'بعد أول مرة صار الرقم 20'],
- ['في سباق تجاوزت صاحب المركز الثاني. في أي مركز أنت الآن؟',['الثاني','2','ثاني'],'ما تجاوزت الأول'],
- ['كم عدد حروف كلمة (قروبنا)؟',['6','ستة','سته'],'عدّها حرف حرف'],
- ['اليوم الأحد. أي يوم يكون بعد 100 يوم؟',['الثلاثاء','ثلاثاء'],'100 ÷ 7 والباقي 2'],
- ['كم عدد الأعداد الزوجية من 1 إلى 10 شاملةً؟',['5','خمسه'],'2 4 6 8 10'],
- ['عندي 12 قطعة بسكويت أكلت ربعها. كم بقي؟',['9','تسعه'],'ربع 12 = 3'],
- ['ما الذي يُكسر بمجرد أن تنطق باسمه؟',['الصمت','صمت','السكوت'],'عكس الكلام'],
- ['أنا خفيف كالريشة لكن أقوى رجل لا يستطيع حملي أكثر من دقيقة. من أنا؟',['النفس','نفس','الانفاس'],'تأخذه وتخرجه'],
- ['ما هو الشيء الذي إن أخذت منه تزيد حجمه؟',['الحفره','حفره'],'تحفرها']
-];
-function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
-function dayStr(d){d=d||new Date();return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
-function dayNum(d){d=d||new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);}
-function todayQs(){
-  var dn=dayNum(),per=Math.floor(PB.length/3),cyc=Math.floor(dn/per),idx=dn%per,rg=mulberry(cyc*7919+13),ord=PB.map(function(_,i){return i;});
-  for(var i=ord.length-1;i>0;i--){var j=Math.floor(rg()*(i+1)),t=ord[i];ord[i]=ord[j];ord[j]=t;}
-  var qs=ord.slice(idx*3,idx*3+3).map(function(i){var p=PB[i];return {ty:'لغز',q:p[0],a:p[1],h:p[2]};});
-  var r=mulberry(dn*31+7),kind=Math.floor(r()*4),a=2+Math.floor(r()*7),d=2+Math.floor(r()*8),seq,ans,hint;
-  if(kind===0){seq=[0,1,2,3].map(function(i){return a+d*i;});ans=a+d*4;hint='الفرق ثابت بين كل رقمين';}
-  else if(kind===1){var m=2+Math.floor(r()*2);seq=[0,1,2,3].map(function(i){return a*Math.pow(m,i);});ans=a*Math.pow(m,4);hint='كل رقم يُضرب في '+m;}
-  else if(kind===2){var s=1+Math.floor(r()*5);seq=[0,1,2,3].map(function(i){return (s+i)*(s+i);});ans=(s+4)*(s+4);hint='مربعات أعداد متتالية';}
-  else{var p1=1+Math.floor(r()*4),p2=2+Math.floor(r()*5);seq=[a];for(var i=0;i<4;i++)seq.push(seq[i]+(i%2?p2:p1));ans=seq.pop();hint='تتناوب الزيادة بين '+p1+' و '+p2;}
-  qs.push({ty:'تسلسل',q:'ما الرقم التالي؟\n\u2066'+seq.join(' , ')+' , ?\u2069',a:[String(ans)],h:hint});
-  var x=3+Math.floor(r()*9),y=3+Math.floor(r()*9),z=2+Math.floor(r()*20),v=Math.floor(r()*3),qq,aa;
-  if(v===0){qq=x+' × '+y+' + '+z;aa=x*y+z;}else if(v===1){qq='('+x+' + '+y+') × '+(2+Math.floor(r()*5));var mu=+qq.split('× ')[1];aa=(x+y)*mu;}else{qq=(x*y)+' ÷ '+x+' + '+z;aa=y+z;}
-  qs.push({ty:'حساب',q:'كم الناتج؟\n\u2066'+qq+'\u2069',a:[String(aa)],h:'ابدأ بالأقواس والضرب والقسمة قبل الجمع'});
-  return qs;
-}
-var PZ={day:'',res:[null,null,null,null,null],streak:0,last:'',qs:[],hints:{}},pzKey='',pzT=null;
-function pzSave(){try{localStorage.setItem('qplus_pz_'+me.k,JSON.stringify({day:PZ.day,res:PZ.res,streak:PZ.streak,last:PZ.last}));}catch(e){}
-  db.doc('plus/pz_'+me.k).set({day:PZ.day,res:PZ.res.map(function(x){return x||'';}),streak:PZ.streak,last:PZ.last}).catch(function(){});}
-function initPuz(){
-  var td=dayStr();PZ.qs=todayQs();var st=null;
-  try{st=JSON.parse(localStorage.getItem('qplus_pz_'+me.k)||'null');}catch(e){}
-  function apply(s){
-    if(s){PZ.streak=s.streak||0;PZ.last=s.last||'';if(s.day===td)PZ.res=(s.res||[]).map(function(x){return x||null;}).concat([null,null,null,null,null]).slice(0,5);}
-    PZ.day=td;renderPz();
-  }
-  apply(st);
-  db.doc('plus/pz_'+me.k).get().then(function(s){if(s.exists){var d=s.data();if(d.day===td||(d.streak||0)>PZ.streak||!st)apply(d);}}).catch(function(){});
-  clearInterval(pzT);pzT=setInterval(function(){
-    if(dayStr()!==PZ.day){PZ.res=[null,null,null,null,null];PZ.day=dayStr();PZ.qs=todayQs();renderPz();}
-    var n=new Date(),m=new Date(n.getFullYear(),n.getMonth(),n.getDate()+1),s=Math.floor((m-n)/1000);
-    $('pzLeft').textContent='تتجدد بعد '+('0'+Math.floor(s/3600)).slice(-2)+':'+('0'+Math.floor(s%3600/60)).slice(-2)+':'+('0'+s%60).slice(-2);
-  },1000);
-}
-function an(s){return nrm(s).replace(/^ال/,'').replace(/\s/g,'');}
-function match(q,inp){var v=an(inp);if(!v)return false;return q.a.some(function(a){var x=an(a);return v===x||(x.length>=3&&!/^\d+$/.test(x)&&v.indexOf(x)>-1);});}
-function sparks(box){for(var i=0;i<16;i++){var s=el('i','spark');var a=Math.random()*6.28,d=40+Math.random()*60;s.style.cssText='left:50%;top:40%;--dx:'+Math.cos(a)*d+'px;--dy:'+Math.sin(a)*d+'px';box.appendChild(s);setTimeout(function(x){x.remove();}.bind(null,s),900);}}
-function renderPz(){
-  if(!me||!me.admin)return;
-  $('pzDate').textContent=new Date().toLocaleDateString('ar-SA',{weekday:'long',day:'numeric',month:'long'});
-  var dots=$('pzDots');dots.textContent='';PZ.res.forEach(function(r){dots.appendChild(el('i',r==='ok'?'ok':(r==='sk'?'sk':'')));});
-  var yest=dayStr(new Date(Date.now()-864e5)),sk=(PZ.last===dayStr()||PZ.last===yest)?PZ.streak:0;
-  $('pzStreak').textContent='🔥 سلسلة الأيام: '+sk+'   ·   محلولة اليوم: '+PZ.res.filter(function(x){return x==='ok';}).length+' / 5';
-  var L=$('pzList');L.textContent='';
-  PZ.qs.forEach(function(q,i){
-    var r=PZ.res[i],c=el('div','card q'+(r==='ok'?' done':(r==='sk'?' skip':'')));c.style.animationDelay=(i*70)+'ms';
-    var h=el('div','row');h.style.alignItems='center';h.appendChild(el('span','n',String(i+1)));h.appendChild(el('span','ty',q.ty));c.appendChild(h);
-    c.appendChild(el('div','qt',q.q)).style.whiteSpace='pre-line';
-    if(r){c.appendChild(el('div','res',(r==='ok'?'✓ أحسنت! الجواب: ':'الجواب: ')+q.a[0]));}
-    else{
-      var f=el('form','send'),inp=el('input');inp.type='text';inp.placeholder='اكتب جوابك…';inp.setAttribute('aria-label','جواب السؤال '+(i+1));inp.autocomplete='off';
-      var b=el('button','btn','تحقق');b.type='submit';f.appendChild(inp);f.appendChild(b);c.appendChild(f);
-      var msg=el('div','small');c.appendChild(msg);if(PZ.hints[i])msg.textContent='💡 '+q.h;
-      var row=el('div','row'),hb=el('button','btn g sm','💡 تلميح'),sb=el('button','btn g sm','اعرض الجواب');hb.type=sb.type='button';row.appendChild(hb);row.appendChild(sb);c.appendChild(row);
-      f.addEventListener('submit',function(e){e.preventDefault();
-        if(match(q,inp.value)){PZ.res[i]='ok';snd('ok');sparks(c);finishCheck();pzSave();setTimeout(renderPz,650);}
-        else{snd('no');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');msg.textContent='جرّب مرة ثانية'+(PZ.hints[i]?'':'. تقدر تضغط تلميح.');}
-      });
-      hb.addEventListener('click',function(){PZ.hints[i]=1;msg.textContent='💡 '+q.h;});
-      sb.addEventListener('click',function(){PZ.res[i]='sk';pzSave();renderPz();});
-    }
-    L.appendChild(c);
-  });
-  if(PZ.res.every(Boolean)){
-    var ok=PZ.res.filter(function(x){return x==='ok';}).length,f=el('div','card fin');
-    f.appendChild(el('div','big',ok===5?'🏆':'🎯'));f.appendChild(el('h3','gold',ok===5?'ختمت ألغاز اليوم كاملة!':'خلّصت ألغاز اليوم'));f.appendChild(el('p','small','حليت '+ok+' من 5. ألغاز جديدة بعد منتصف الليل.'));L.appendChild(f);
-  }
-}
-function finishCheck(){
-  if(PZ.res.every(function(x){return x==='ok';})&&PZ.last!==dayStr()){var y=dayStr(new Date(Date.now()-864e5));PZ.streak=(PZ.last===y)?PZ.streak+1:1;PZ.last=dayStr();}
+  c.appendChild(row);
 }
 
 /* ----- boot ----- */
@@ -522,6 +362,7 @@ function finishCheck(){
   db.collection('msgs').orderBy('ts','desc').limit(300).onSnapshot(function(s){S.msgs=s.docs.map(function(d){return d.data();});},function(){});
   db.collection('presence').onSnapshot(function(s){S.presence={};s.docs.forEach(function(d){S.presence[d.id]=d.data();});},function(){});
   db.collection('scores').onSnapshot(function(s){S.scores={};s.docs.forEach(function(d){S.scores[d.id]=(d.data().wins)||0;});},function(){});
+  db.collection('ppreq').onSnapshot(function(s){S.ppreq={};s.docs.forEach(function(d){S.ppreq[d.id]=d.data();});if(decided){renderPP();if($('accessMod'))renderAccess();}},function(){});
   db.collection('profiles').onSnapshot(function(s){S.profiles={};s.docs.forEach(function(d){S.profiles[d.id]=d.data();});if(decided){$('meChip').textContent='';$('meChip').appendChild(avatar(me));$('meChip').appendChild(el('span','',me.name));}},function(){});
 })();
 })();

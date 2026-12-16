@@ -214,24 +214,24 @@ input[type=checkbox]{width:auto}
 .cstage{--glow:#ffb703;position:relative;perspective:1000px;overflow:hidden;border-radius:18px;padding:14px 8px 22px;margin:10px auto;max-width:520px;background:radial-gradient(ellipse at 50% 30%,#2a1d52,#0b0817 75%);box-shadow:inset 0 0 40px rgba(0,0,0,.6)}
 .camb{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cworld{position:relative;transform:rotateX(16deg) scale(.97);transform-origin:50% 70%}
-.cboard{--sq:40px;position:relative;width:100%;aspect-ratio:1;border-radius:10px;border:5px solid #b8862b;box-shadow:0 0 0 2px #5a3d0c,0 18px 30px rgba(0,0,0,.6),0 0 24px color-mix(in srgb,var(--glow) 30%,transparent);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#3a2d5c}
+.cboard{--sq:40px;position:relative;width:100%;aspect-ratio:1;border-radius:10px;border:5px solid #6b4a1f;box-shadow:0 0 0 2px #5a3d0c,0 18px 30px rgba(0,0,0,.6),0 0 24px color-mix(in srgb,var(--glow) 30%,transparent);overflow:hidden;touch-action:manipulation;user-select:none;-webkit-user-select:none;background:#3a2d5c}
 .cboard.mine{box-shadow:0 0 0 2px #5a3d0c,0 18px 30px rgba(0,0,0,.6),0 0 34px var(--glow)}
 .sqr{position:absolute;left:0;top:0;width:12.5%;height:12.5%;transition:background .2s}
-.sqr.l{background:linear-gradient(135deg,#e6d4a3,#cdb57a)}
-.sqr.d{background:linear-gradient(135deg,#4a3a78,#33265a)}
+.sqr.l{background:#f0d9b5}
+.sqr.d{background:#9c6b3f}
 .sqr .fl,.sqr .rk{position:absolute;font-size:calc(var(--sq)*.22);font-weight:700;opacity:.55;pointer-events:none;line-height:1}
 .sqr .fl{right:3px;bottom:2px}.sqr .rk{left:3px;top:2px}
-.sqr.l .fl,.sqr.l .rk{color:#4a3a78}.sqr.d .fl,.sqr.d .rk{color:#e6d4a3}
-.sqr.lm{box-shadow:inset 0 0 0 100px rgba(255,209,102,.32)}
+.sqr.l .fl,.sqr.l .rk{color:#7a4f27;opacity:.8}.sqr.d .fl,.sqr.d .rk{color:#f6e3c2;opacity:.85}
+.sqr.lm{box-shadow:inset 0 0 0 100px rgba(255,226,60,.5)}
 .sqr.sel{box-shadow:inset 0 0 0 100px rgba(255,209,102,.6),inset 0 0 0 3px #ffd166}
-.sqr.tgt::after{content:"";position:absolute;left:35%;top:35%;width:30%;height:30%;border-radius:50%;background:rgba(47,197,155,.85);box-shadow:0 0 10px #2fc59b;animation:tgt .9s ease-in-out infinite}
+.sqr.tgt::after{content:"";position:absolute;left:33%;top:33%;width:34%;height:34%;border-radius:50%;background:rgba(20,120,70,.9);border:2px solid #d9ffe9;box-shadow:0 0 10px #2fc59b;animation:tgt .9s ease-in-out infinite}
 .sqr.tcap::after{content:"";position:absolute;inset:6%;border-radius:50%;border:3px solid #ff5d73;box-shadow:0 0 12px #ff5d73;animation:tgt .9s ease-in-out infinite}
 @keyframes tgt{50%{transform:scale(1.25);opacity:.7}}
 .sqr.chk{background:radial-gradient(circle,#ff4d4d 0,#7a1020 80%)!important}
 .cp{position:absolute;left:0;top:0;width:12.5%;height:12.5%;display:grid;place-items:center;pointer-events:none;will-change:transform}
 .cp .g{font-size:calc(var(--sq)*.84);line-height:1;transition:transform .2s,filter .2s;display:block;font-family:"Segoe UI Symbol","Noto Sans Symbols 2","Apple Symbols",serif}
-.cp.w .g{color:#fff6dc;-webkit-text-stroke:1.4px #3b2a14;filter:drop-shadow(0 3px 2px rgba(0,0,0,.55))}
-.cp.b .g{color:#14102a;-webkit-text-stroke:1.4px #d9b45c;filter:drop-shadow(0 3px 2px rgba(0,0,0,.6))}
+.cp.w .g{color:#ffffff;-webkit-text-stroke:2px #1b1206;paint-order:stroke fill;filter:drop-shadow(0 2px 1px rgba(0,0,0,.6))}
+.cp.b .g{color:#0c0a10;-webkit-text-stroke:1.2px #ffe9a8;paint-order:stroke fill;filter:drop-shadow(0 0 1.5px rgba(255,233,168,.9)) drop-shadow(0 2px 2px rgba(0,0,0,.55))}
 .cp.lift .g{transform:translateY(-12%) scale(1.14);filter:drop-shadow(0 10px 6px rgba(0,0,0,.55)) drop-shadow(0 0 8px #ffd166)}
 .cp.incheck .g{animation:chp .7s ease-in-out infinite}
 @keyframes chp{50%{filter:drop-shadow(0 0 12px #ff3b3b)}}
@@ -245,9 +245,9 @@ input[type=checkbox]{width:auto}
 .cthink{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);z-index:6;font-size:.85rem;color:#ffd166;background:rgba(0,0,0,.55);border-radius:999px;padding:2px 14px;animation:pulse 1s infinite}
 .cpromo{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:9;display:flex;gap:8px;padding:10px;border-radius:14px;background:rgba(10,6,24,.92);border:2px solid #ffd166;box-shadow:0 0 30px #000}
 .cpromo .pp{width:56px;height:56px;border-radius:10px;border:1.5px solid #4a3a78;background:#1a1230;font-size:2.2rem;line-height:1;padding:0}
-.cpromo .pp.w{color:#fff6dc}.cpromo .pp.b{color:#d9b45c}
+.cpromo .pp.w{color:#fff;-webkit-text-stroke:1.5px #1b1206}.cpromo .pp.b{color:#0c0a10;-webkit-text-stroke:1px #ffe9a8;background:#9c6b3f}
 .chmoves{display:flex;gap:6px;overflow-x:auto;padding:4px 0;min-height:32px}
-.mvchip{flex:none;font-size:.82rem;border:1px solid #4a3a78;border-radius:999px;padding:0 10px;color:#f1e7c4}
+.chesscard .seat.turn{border-color:#ffd166;box-shadow:0 0 12px rgba(255,209,102,.6)}.mvchip.w{background:#fff;color:#1b1206;border-color:#fff}.mvchip.b{background:#0c0a10;color:#ffe9a8;border-color:#ffe9a8}.mvchip{flex:none;font-size:.82rem;border:1px solid #4a3a78;border-radius:999px;padding:0 10px;color:#f1e7c4}
 .chsay{font-weight:600;text-align:center;min-height:1.7em}
 .chbot{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin-top:10px;padding:10px;border:1px dashed #4a3a78;border-radius:12px}
 @media(prefers-reduced-motion:reduce){.pin,.login-card,.msg.mine.new,.spl-logo,.spl-title,.spl-bar i,.spl-dot,.wbox,.sqr.tgt::after,.sqr.tcap::after,.cp.incheck .g{animation:none}.cworld{transform:none}.tabs .ind{transition:none}}
@@ -1879,8 +1879,8 @@ function maybeBot(g,st){
 var BOTNAME={easy:'سهل',medium:'متوسط',hard:'صعب'};
 function renderChessMeta(g,st){
   var box=$('chSeats');box.textContent='';
-  [['w','أبيض'],['b','أسود']].forEach(function(p){
-    var s=el('span','seat');s.appendChild(el('b',null,p[1]));
+  [['w','⚪ أبيض'],['b','⚫ أسود']].forEach(function(p){
+    var s=el('span','seat'+(g.w&&g.b&&!g.over&&st.turn===p[0]?' turn':''));s.appendChild(el('b',null,p[1]));
     if(g[p[0]]){s.appendChild(nameEl(byKey(g[p[0]])));if(g[p[0]]==='bot'&&g.bot)s.appendChild(el('span','tag',BOTNAME[g.bot]||''));}
     else{var j=el('button','btn sm','انضم');j.type='button';j.addEventListener('click',function(){joinChess(p[0]);});s.appendChild(j);}
     box.appendChild(s);

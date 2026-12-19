@@ -407,6 +407,7 @@ input[type=checkbox]{width:auto}
           <button class="btn ghost sm" id="logout" type="button">خروج</button>
         </div>
       </div>
+      <a id="rsChessLink" class="pluslink" href="riyadspace.html" hidden style="background:linear-gradient(135deg,#2a2540,#46d6a8 140%);color:#eafff8"><span>♞</span><b id="rsChessTxt">مساحة الشطرنج</b><small>3D · 2D</small></a>
       <a id="plusLink" class="pluslink" href="plus.html" hidden><span>👑</span><b>قروبنا +</b><small>الموقع الخاص</small></a>
       <div class="tabs" role="tablist">
         <button role="tab" id="t-chat" aria-selected="true" data-tab="chat">الدردشة</button>
@@ -1258,7 +1259,7 @@ function renderMeta(){
 }
 function plusOk(){return !!me&&(me.admin||!!(S.meta.plus&&S.meta.plus[me.k]));}
 function renderPlus(){
-  var pl=$('plusLink');if(pl)pl.hidden=!plusOk();
+  var pl=$('plusLink');if(pl)pl.hidden=!plusOk();var rc=$('rsChessLink');if(rc){var okc=!!me&&(me.k==='ry'||!!(S.meta.rsChess&&S.meta.rsChess[me.k]));rc.hidden=!okc;if(me&&me.k==='ry')$('rsChessTxt').textContent="Riyad's space";}
   var ids=(S.meta.plusGames||[]).filter(function(x){return window.QG&&QG.byId[x];}),card=$('xgCard'),box=$('xgList');
   card.hidden=!me||!ids.length;if(card.hidden)return;
   box.textContent='';

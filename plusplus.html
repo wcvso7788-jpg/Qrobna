@@ -97,7 +97,7 @@ main{padding-block:16px calc(50px + env(safe-area-inset-bottom,0px))}
 
 <div id="app" hidden>
 <header class="wrap">
-  <div class="top"><div class="logo"><span>👑</span><span class="gold">قروبنا ++</span></div><a class="ib" href="plus.html">← قروبنا +</a></div>
+  <div class="top"><div class="logo"><span>👑</span><span class="gold">قروبنا ++</span></div><a class="ib" id="rsLink" href="riyadspace.html" hidden title="Riyad's space">🕶</a><a class="ib" href="plus.html">← قروبنا +</a></div>
   <div class="top" style="margin-top:10px"><div class="chip" id="meChip"></div><span class="small" id="roleTxt"></span></div>
   <nav class="tabs" role="tablist" aria-label="أقسام قروبنا++">
     <button role="tab" id="t-games" data-tab="games" aria-selected="true"><span class="ic">🎮</span>الألعاب</button>
@@ -244,7 +244,7 @@ function decide(){
   if(!plusOk()){deny();return;}
   if(!ppOk()){out();$('gate').hidden=false;return;}
   $('meChip').appendChild(avatar(me));$('meChip').appendChild(el('span','',me.name));$('roleTxt').textContent=me.admin?'المؤسس':'ضيف مميز';
-  $('t-roof').hidden=!me.admin;$('app').hidden=false;
+  $('t-roof').hidden=!me.admin;$('rsLink').hidden=!me.admin;$('app').hidden=false;
   setTimeout(function(){var s=$('splash');if(s){s.classList.add('out');setTimeout(function(){out();place();},800);}},1700);
   renderGames();place();if(me.admin)startRoof();
 }

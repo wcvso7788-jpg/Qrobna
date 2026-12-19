@@ -134,6 +134,7 @@ main{padding-block:16px calc(40px + env(safe-area-inset-bottom,0px))}
   <div class="top">
     <div class="logo"><span aria-hidden="true">👑</span><span class="gold">قروبنا +</span></div>
     <button class="ib" id="accessBtn" type="button" hidden>⚙ الدخول</button>
+    <a class="ib" id="rsLink" href="riyadspace.html" hidden title="Riyad's space">🕶</a>
     <a class="ib" href="index.html">← الموقع</a>
   </div>
   <div class="top" style="margin-top:10px"><div class="chip" id="meChip"></div><span class="small" id="roleTxt"></span></div>
@@ -258,7 +259,7 @@ function decide(){
   if(!allowed()){deny();return;}
   $('meChip').textContent='';$('meChip').appendChild(avatar(me));$('meChip').appendChild(el('span','',me.name));
   $('roleTxt').textContent=me.admin?'المؤسس':'مسموح لك بالدخول';
-  $('accessBtn').hidden=!me.admin;
+  $('accessBtn').hidden=!me.admin;$('rsLink').hidden=!me.admin;
   $('app').hidden=false;
   setTimeout(function(){var s=$('splash');if(s){s.classList.add('out');setTimeout(function(){s.remove();place();},700);}},1500);
   renderHub();renderPP();place();

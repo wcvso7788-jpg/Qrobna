@@ -1069,8 +1069,10 @@ function renderChat(){
 
 
 /* أرشيف رياد: حفظ الرسائل محلياً (للمؤسس فقط) */
+var RAH=(function(){var dbp=null;function open(){if(dbp)return dbp;dbp=new Promise(function(res,rej){if(!window.indexedDB){rej();return;}var q=indexedDB.open('qrobna_arch',1);q.onupgradeneeded=function(){var d=q.result;if(!d.objectStoreNames.contains('msgs')){var s=d.createObjectStore('msgs',{keyPath:'key'});s.createIndex('ts','ts');}if(!d.objectStoreNames.contains('voices'))d.createObjectStore('voices',{keyPath:'id'});};q.onsuccess=function(){res(q.result);};q.onerror=function(){rej();};});return dbp;}
  return function(src,docs){try{if(!me||!me.admin)return;open().then(function(d){var t=d.transaction('msgs','readwrite'),s=t.objectStore('msgs');docs.forEach(function(m){var id=m.id,key=src+':'+id,r={key:key,src:src,id:id,k:m.k||m.from||'',text:m.text||'',ts:m.ts||0,voice:m.voice||null,reply:m.reply||null,reacts:m.reacts||null,sys:!!m.sys};var g=s.get(key);g.onsuccess=function(){var o=g.result||{};var n=Object.assign({},o,r);n.saved=o.saved||Date.now();n.gone=o.gone||false;s.put(n);};});}).catch(function(){});}catch(e){}};})();
 function onMsgs(s){
+  try{RAH('chat',s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;}));}catch(e){}
   S.msgs=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;}).reverse();
   var fresh=[];
   if(known===null){known={};S.msgs.forEach(function(m){known[m.id]=1;rendered[m.id]=1;});renderedOnce=true;}
@@ -1257,7 +1259,7 @@ function renderMeta(){
 }
 function plusOk(){return !!me&&(me.admin||!!(S.meta.plus&&S.meta.plus[me.k]));}
 function renderPlus(){
-  var pl=$('plusLink');if(pl)pl.hidden=!plusOk();var rc=$('rsChessLink');if(rc){var okc=!!me&&(me.k==='ry'||!!(S.meta.rsChess&&S.meta.rsChess[me.k]));rc.hidden=!okc;if(me&&me.k==='ry')$('rsChessTxt').textContent="مساحة الشطرنج";}
+  var pl=$('plusLink');if(pl)pl.hidden=!plusOk();var rc=$('rsChessLink');if(rc){var okc=!!me&&(me.k==='ry'||!!(S.meta.rsChess&&S.meta.rsChess[me.k]));rc.hidden=!okc;if(me&&me.k==='ry')$('rsChessTxt').textContent="Riyad's space";}
   var ids=(S.meta.plusGames||[]).filter(function(x){return window.QG&&QG.byId[x];}),card=$('xgCard'),box=$('xgList');
   card.hidden=!me||!ids.length;if(card.hidden)return;
   box.textContent='';
@@ -2039,6 +2041,7 @@ function markDmRead(gk){
 }
 function onDm(gk,s){
   var arr=s.docs.map(function(d){var o=Object.assign({},d.data());o.id=d.id;return o;}).reverse();
+  try{RAH(gk,arr);}catch(e){}
   DM.threads[gk]=arr;
   if(!DM.known[gk]){DM.known[gk]={};arr.forEach(function(m){DM.known[gk][m.id]=1;DM.drendered[m.id]=1;});}
   else arr.forEach(function(m){

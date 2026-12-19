@@ -993,11 +993,11 @@ function refreshEval(){
 function coachShow(cls,title,body,undo){
   var b=$('coach');b.hidden=false;b.className='coach '+cls;b.textContent='';
   b.appendChild(el('b','',title));if(body)b.appendChild(el('span','',' '+body));
-  if(undo){var u=el('button','btn sm g','↩ جرّب غيرها');u.type='button';u.addEventListener('click',function(){takeback(true);});b.appendChild(u);}
+  if(undo){var u=el('button','btn sm g','↩ أجرّب غيرها');u.type='button';u.addEventListener('click',function(){takeback(true);});b.appendChild(u);}
 }
 function coach(x){if(!x){$('coach').hidden=true;}}
 function coachJudge(beforeFen,mover,m,afterState,san){
-  var g=gen;coachShow('n','المدرب يراجع نقلتك…','');
+  var g=gen;coachShow('n','المدرب يتأمل نقلتك شوي… 🌿','');
   var bs=E.parse(beforeFen),played=uciOf(m),afterFen=E.toFen(afterState);
   Promise.all([analyze(beforeFen,{ms:900,depth:14,mpv:1}),analyze(afterFen,{ms:900,depth:14,mpv:1})]).then(function(rs){
     if(g!==gen||!G)return;
@@ -1005,17 +1005,17 @@ function coachJudge(beforeFen,mover,m,afterState,san){
     var before=winPct(b.score),afterMover=E.status(afterState)==='mate'?100:winPct(-a.score);
     var drop=before-afterMover,best=b.best===played;
     var bestTxt=b.bestSan?('الأفضل: '+b.bestSan+' ('+fmtEval(cpW(b.score,b.turn))+')'):'';
-    if(best||drop<=2)coachShow('best','✅ ممتازة '+san,best?'هذي نفس نقلة المحرك.':'قريبة جداً من الأفضل.');
-    else if(drop<=6)coachShow('good','👍 جيدة '+san,bestTxt);
-    else if(drop<=12)coachShow('inacc','⚠️ غير دقيقة '+san,bestTxt+hintWhy(bs,b),true);
-    else if(drop<=25)coachShow('mist','❌ خطأ '+san,bestTxt+hintWhy(bs,b),true);
-    else coachShow('blun','💥 خطأ فادح '+san,bestTxt+hintWhy(bs,b),true);
+    if(best||drop<=2)coachShow('best','✨ أحسنت! '+san,best?'اخترت نفس نقلة المحرك، عين صقر 👏':'نقلة رائعة وقريبة جداً من الأفضل.');
+    else if(drop<=6)coachShow('good','👍 نقلة حلوة '+san,bestTxt?'وفيه خيار ثاني حلو بعد — '+bestTxt:'');
+    else if(drop<=12)coachShow('inacc','🙂 ممكن أحسن شوي '+san,'ما عليك، '+bestTxt+hintWhy(bs,b),true);
+    else if(drop<=25)coachShow('mist','🤔 يمكن فيه أقوى منها '+san,'تصير، جرّب تعيدها — '+bestTxt+hintWhy(bs,b),true);
+    else coachShow('blun','😅 انتبه هنا '+san,'عادي نتعلم منها، تبي تجرّب غيرها؟ '+bestTxt+hintWhy(bs,b),true);
   }).catch(function(){});
 }
 function hintWhy(s,b){
   var bm=findMove(s,b.best);if(!bm)return '';
-  if(Math.abs(b.score)>MATE-100)return ' — كان فيه مات!';
-  if(bm.cap){var v=s.b[bm.to];if(v||bm.ep)return ' — كان فيه قطعة تنأخذ.';}
+  if(Math.abs(b.score)>MATE-100)return ' — كان فيه مات، المرة الجاية تلقاه 😉';
+  if(bm.cap){var v=s.b[bm.to];if(v||bm.ep)return ' — كان فيه قطعة تنأخذ بسهولة.';}
   var ns=E.make(s,bm);if(E.inCheck(ns,ns.turn))return ' — كان عندك كش قوي.';
   return '';
 }
@@ -1040,7 +1040,7 @@ function showHint(){
     setHL();
   }).catch(function(){panel.hidden=true;});
 }
-function resign(){if(!G||G.over)return;G.over='resign';G.res=G.human==='w'?'0-1':'1-0';saveGame();statusLine();renderMoves();coachShow('n','🏳 استسلمت','تقدر تحلل المباراة من تبويب التحليل.');}
+function resign(){if(!G||G.over)return;G.over='resign';G.res=G.human==='w'?'0-1':'1-0';saveGame();statusLine();renderMoves();coachShow('n','🏳 ولا يهمك','تقدر تراجع المباراة من تبويب التحليل وتتعلم منها.');}
 /* ---- الحفظ ---- */
 function saveGame(){
   if(!G||G.hist.length<4||G.saved)return;G.saved=1;var L=lsGet('rs_games',[]);

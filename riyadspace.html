@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>مساحة الشطرنج</title>
+<title>مساحة شطرنج</title>
 <meta name="theme-color" content="#07090d">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;600;700&display=swap">
 <style>
@@ -95,16 +95,16 @@ select option{background:#10151c;color:var(--fg)}
 </head>
 <body>
 <div class="bgfx" aria-hidden="true"></div>
-<div id="splash"><div class="sp"><div class="sq">♞</div><div class="lg tx-g">مساحة الشطرنج</div><small>PRIVATE</small></div></div>
+<div id="splash"><div class="sp"><div class="sq">♞</div><div class="lg tx-g">مساحة شطرنج</div><small>PRIVATE</small></div></div>
 <div id="deny" hidden><div><h2>404</h2><p>الصفحة غير موجودة.</p><p><a href="index.html">العودة</a></p></div></div>
 
 <div id="fxBanner" aria-live="polite"></div>
 <div id="app" hidden>
 <header class="wrap">
-  <div class="top"><span class="pill" id="netPill">…</span><div class="logo tx-g" id="siteName">مساحة الشطرنج</div><button class="ib" id="rsAcc" type="button" hidden>⚙ الدخول</button><a class="ib" id="backLink" href="plus.html">←</a></div>
+  <div class="top"><span class="pill" id="netPill">…</span><div class="logo tx-g" id="siteName">مساحة شطرنج</div><button class="ib" id="rsAcc" type="button" hidden>⚙ الدخول</button><a class="ib" id="backLink" href="plus.html">←</a></div>
   <nav class="tabs" role="tablist" aria-label="أقسام">
     <button role="tab" id="t-arch" data-tab="arch" aria-selected="true"><span class="ic">💾</span>الرسائل المحفوظة</button>
-    <button role="tab" id="t-chess" data-tab="chess" aria-selected="false"><span class="ic">♞</span>شطرنج رياد 3D</button>
+    <button role="tab" id="t-chess" data-tab="chess" aria-selected="false"><span class="ic">♞</span>شطرنج 3D</button>
     <i class="ind" id="ind"></i>
   </nav>
 </header>
@@ -534,7 +534,8 @@ function create(cv){
     out.sort(function(a,b){return b.d-a.d;});return out;}
   function paintFaces(c,list){c.lineWidth=.7;for(var i=0;i<list.length;i++){var f=list[i],p=f.pts;c.beginPath();c.moveTo(p[0],p[1]);for(var j=2;j<p.length;j+=2)c.lineTo(p[j],p[j+1]);c.closePath();c.fillStyle=f.c;c.strokeStyle=f.c;c.fill();c.stroke();}}
   function isStatic(p){if(p.alpha<1||p.y!==0||p.tilt||p.s)return -1;var fx_=p.x+3.5,fz_=p.z+3.5;if(Math.abs(fx_-Math.round(fx_))>1e-6||Math.abs(fz_-Math.round(fz_))>1e-6)return -1;return Math.round(fz_)*8+Math.round(fx_);}
-  function sprite(p,sq){var key=p.ch+sq,sp=sprites.get(key);if(sp)return sp;if(!stable)return null;
+  function refSq(p){var rx=p.ref?p.ref[0]:p.x,rz=p.ref?p.ref[1]:p.z,a=rx+3.5,b=rz+3.5;if(Math.abs(a-Math.round(a))>1e-6||Math.abs(b-Math.round(b))>1e-6)return -1;return Math.round(b)*8+Math.round(a);}
+  function sprite(p,sq){var key=p.ch+sq,sp=sprites.get(key);if(sp)return sp;if(!stable)return null;p={ch:p.ch,x:(sq&7)-3.5,z:(sq>>3)-3.5,y:0,alpha:1};
     var list=faceList(p);if(!list.length)return null;var x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;
     list.forEach(function(f){for(var j=0;j<f.pts.length;j+=2){var x=f.pts[j],y=f.pts[j+1];if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}});
     x0=Math.floor(x0)-2;y0=Math.floor(y0)-2;var w=Math.ceil(x1-x0)+3,h=Math.ceil(y1-y0)+3,c=document.createElement('canvas');c.width=Math.ceil(w*dpr);c.height=Math.ceil(h*dpr);
@@ -573,8 +574,13 @@ function create(cv){
     var K0=K,ord=[];
     pieces.forEach(function(p){if(p.alpha<=0)return;var d=(p.x-K0.C[0])*K0.fw[0]+(0.5-K0.C[1])*K0.fw[1]+(p.z-K0.C[2])*K0.fw[2];ord.push({p:p,d:d});});
     ord.sort(function(a,b){return b.d-a.d;});
-    for(var q=0;q<ord.length;q++){var p=ord[q].p,sq=isStatic(p),sp=sq>=0?sprite(p,sq):null;
-      if(sp)ctx.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h);
+    for(var q=0;q<ord.length;q++){var p=ord[q].p,sq=p.tilt?-1:refSq(p),sp=sq>=0?sprite(p,sq):null;
+      if(sp){
+        if(p.alpha<1)ctx.globalAlpha=Math.max(0,p.alpha);
+        var rx=(sq&7)-3.5,rz=(sq>>3)-3.5;
+        if(p.x===rx&&p.z===rz&&p.y===0&&!p.s)ctx.drawImage(sp.c,sp.x,sp.y,sp.w,sp.h);
+        else{var f0=proj([rx,0,rz]),f1=proj([p.x,p.y,p.z]),k=f0[2]/f1[2]*(p.s||1);ctx.drawImage(sp.c,f1[0]+(sp.x-f0[0])*k,f1[1]+(sp.y-f0[1])*k,sp.w*k,sp.h*k);}
+        if(p.alpha<1)ctx.globalAlpha=1;}
       else{if(p.alpha<1)ctx.globalAlpha=Math.max(0,p.alpha);paintFaces(ctx,faceList(p));if(p.alpha<1)ctx.globalAlpha=1;}}
     drawFx(function(x,y,z){return proj([x,y,z]);},W*.012);
     if(!stable)dirty=true;
@@ -677,7 +683,7 @@ function create(cv){
   self.flip=function(v){st.flip=(v==null?!st.flip:!!v);kick();return st.flip;};
   self.view=function(k){var V={tilt:{pitch:.95,dist:11.5},top:{pitch:1.45,dist:11},low:{pitch:.5,dist:10.5}}[k];if(V){tgt.pitch=V.pitch;tgt.dist=V.dist;tgt.yaw=0;kick();}};
   self.isFlipped=function(){return st.flip;};
-  self.pick=pick;self.state=st;self.setMode=function(m){mode=m==='2d'?'2d':'3d';cv.style.aspectRatio=mode==='2d'?'1/1':'';kick();setTimeout(function(){size();kick();},30);};self.getMode=function(){return mode;};
+  self.pick=pick;self.state=st;self.prewarm=function(ch,sq){if(mode==='3d'&&stable&&sq>=0)sprite({ch:ch},sq);};self.setMode=function(m){mode=m==='2d'?'2d':'3d';cv.style.aspectRatio=mode==='2d'?'1/1':'';kick();setTimeout(function(){size();kick();},30);};self.getMode=function(){return mode;};
   size();kick();return self;
 }
 return {create:create,MESH:MESH};
@@ -825,7 +831,7 @@ function init(dbObj){
 return {init:init,sync:sync};
 })();
 </script>
-<script>/* ===== شطرنج رياد 3D: لعب، تدريب، تحليل ===== */
+<script>/* ===== شطرنج 3D: لعب، تدريب، تحليل ===== */
 var RC=(function(){
 var E=ChessEngine,MATE=RS.MATE;
 function $(i){return document.getElementById(i);}
@@ -898,6 +904,9 @@ function animateMove(m,before,after,done){
   if(mover)list.push({p:mover,fx:mover.x,fz:mover.z,tx:(m.to&7)-3.5,tz:(m.to>>3)-3.5,dur:380,arc:.5});
   if(cap)list.push({p:cap,fade:true,dur:300});
   if(m.castle){var rk=m.castle==='K'?[m.to+1,m.to-1]:[m.to-2,m.to+1];pieces.forEach(function(p){if(p.sq===rk[0])list.push({p:p,fx:p.x,fz:p.z,tx:(rk[1]&7)-3.5,tz:(rk[1]>>3)-3.5,dur:380,arc:.3,rsq:rk[1]});});}
+  if(mover){mover.ref=[mover.x,mover.z];try{r3.prewarm(mover.ch,m.to);}catch(e){}}
+  if(m.castle)list.forEach(function(a){if(a.rsq!=null){a.p.ref=[a.p.x,a.p.z];try{r3.prewarm(a.p.ch,a.rsq);}catch(e){}}});
+  try{evE.cancel();}catch(e){}
   if(mover)mover.sq=m.to;
   list.forEach(function(a){a.t0=t0;if(a.rsq!=null)a.p.sq=a.rsq;});
   anims=list;
@@ -1299,7 +1308,7 @@ function init(){
   document.addEventListener('keydown',function(e){if(mode==='review'&&AN.res){if(e.key==='ArrowLeft')AN.show(AN.pos+1);if(e.key==='ArrowRight')AN.show(AN.pos-1);}});
   newGame({lvl:opts.lvl,side:opts.side});
 }
-function pgn(){var t='[Event "Riyad Space"]\n[Date "'+new Date(G.date).toISOString().slice(0,10).replace(/-/g,'.')+'"]\n[Result "'+(G.res||'*')+'"]\n\n';G.hist.forEach(function(h,i){if(i%2===0)t+=(i/2+1)+'. ';t+=h.san+' ';});return t+(G.res||'*');}
+function pgn(){var t='[Event "Chess Space"]\n[Date "'+new Date(G.date).toISOString().slice(0,10).replace(/-/g,'.')+'"]\n[Result "'+(G.res||'*')+'"]\n\n';G.hist.forEach(function(h,i){if(i%2===0)t+=(i/2+1)+'. ';t+=h.san+' ';});return t+(G.res||'*');}
 return {init:init,resize:function(){if(r3)r3.resize();},isReady:function(){return !!r3;},_dbg:function(){return {G:G,r3:r3,OPN:OPN,PZ:PZ,AN:AN,opts:opts,pieces:function(){return pieces;}};}};
 })();
 </script>
@@ -1398,7 +1407,7 @@ function showTab(n){var prev=tab,dir=ORDER.indexOf(n)>ORDER.indexOf(prev)?-1:1;t
   ORDER.forEach(function(t){var p=$('p-'+t),on=t===n;if(on&&p.hidden){p.style.setProperty('--sl',dir);p.hidden=false;p.classList.remove('pin');void p.offsetWidth;p.classList.add('pin');}else p.hidden=!on;});
   place();if(n==='chess'){if(!chessInit){chessInit=true;RC.init();}else RC.resize();}}
 document.querySelectorAll('.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab);});});
-function enterChessOnly(){chessOnly=true;document.title='مساحة الشطرنج';$('siteName').textContent='مساحة الشطرنج';$('siteName').style.direction='rtl';$('backLink').href=isAdmin?'plus.html':'index.html';
+function enterChessOnly(){chessOnly=true;document.title='مساحة شطرنج';$('siteName').textContent='مساحة شطرنج';$('siteName').style.direction='rtl';$('backLink').href=isAdmin?'plus.html':'index.html';
   var tn=document.querySelector('.tabs');tn.style.display='none';$('p-arch').remove();ORDER=['chess'];$('t-chess').textContent='♞ الشطرنج';}
 function start(){
   $('app').hidden=false;
@@ -1409,7 +1418,7 @@ function start(){
 function accessModal(){
   var m=document.createElement('div');m.className='mod';var c=document.createElement('div');c.className='card';m.appendChild(c);document.body.appendChild(m);
   m.addEventListener('click',function(e){if(e.target===m)m.remove();});
-  function draw(g){c.textContent='';var h=document.createElement('h2');h.textContent='من يدخل مساحة الشطرنج؟';c.appendChild(h);var p=document.createElement('p');p.className='small';p.textContent='العضو المسموح يشوف تبويب الشطرنج فقط، باسم "مساحة الشطرنج". الرسائل المحفوظة تبقى لك وحدك.';c.appendChild(p);
+  function draw(g){c.textContent='';var h=document.createElement('h2');h.textContent='من يدخل مساحة شطرنج؟';c.appendChild(h);var p=document.createElement('p');p.className='small';p.textContent='العضو المسموح يشوف تبويب الشطرنج فقط، باسم "مساحة شطرنج". الرسائل المحفوظة تبقى لك وحدك.';c.appendChild(p);
     MEMS.forEach(function(x){var r=document.createElement('label');r.className='arow';var s=document.createElement('span');s.textContent=x[1];var cb=document.createElement('input');cb.type='checkbox';cb.checked=!!g[x[0]];
       cb.addEventListener('change',function(){if(cb.checked)g[x[0]]=true;else delete g[x[0]];db.doc('meta/settings').get().then(function(s){var cur=s.exists?s.data():{};cur.rsChess=Object.assign({},g);return db.doc('meta/settings').set(cur);});});
       r.appendChild(s);r.appendChild(cb);c.appendChild(r);});
